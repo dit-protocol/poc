@@ -1,0 +1,15 @@
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Witness network under faults.} 100 operations per checkpoint, no loss, quorum five of seven, separate processes on the emulated network of \cref{tab:wnper}. All values measured.}
+\label{tab:wnfaults}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Scenario} & \textbf{Observed} \\
+\midrule
+The two most distant witnesses stopped & \res{wf_down2_anchoredafter} of \res{wf_down2_after} checkpoints after the stop anchored; median time to quorum \res{wf_down2_quorump50before}\,ms before and \res{wf_down2_quorump50after}\,ms after \\
+Three witnesses stopped; one restarted from its saved state & \res{wf_down3_stalled} of the \res{wf_down3_mid} checkpoints sealed while it was away were not anchored; on return it re-executed \res{wf_down3_w5catchups} missed checkpoints without cosigning them, then cosigned the current one (\res{wf_down3_w5catchupms}\,ms for that round); \res{wf_down3_anchoredlate} of \res{wf_down3_late} later checkpoints anchored \\
+One witness killed without warning and restarted from its saved state & absent for \res{wf_crash_missing} checkpoints, then re-executed \res{wf_crash_w3catchups} missed checkpoints (\res{wf_crash_w3catchupms}\,ms); every checkpoint anchored (\res{wf_crash_anchored} of \res{wf_crash_rounds}) \\
+Log operator sends one successor checkpoint to three witnesses and a different one to four & \res{wf_fork_cosigsa} and \res{wf_fork_cosigsb} cosignatures; neither version anchored; the four witnesses holding the other version refused every later checkpoint and every catch-up, and \res{wf_fork_anchoredafterfork} of \res{wf_fork_afterfork} checkpoints from then on anchored \\
+\bottomrule
+\end{tabularx}
+\end{table}

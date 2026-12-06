@@ -1,0 +1,16 @@
+ditlog: 7 witnesses, quorum 5, interval 12s, map 1048576
+ditlog: checkpoint 2 ops 0 cosigs 7 quorum 229 ms
+ditlog: checkpoint 3 ops 2000 cosigs 7 quorum 3682 ms
+ditlog: checkpoint 4 ops 1000 cosigs 7 quorum 1581 ms
+ditlog: checkpoint 5 ops 1000 cosigs 7 quorum 1633 ms
+ditlog: checkpoint 6 ops 1000 cosigs 7 quorum 1663 ms
+ditlog: checkpoint 7 ops 1000 cosigs 7 quorum 1522 ms
+ditlog: checkpoint 8 ops 1000 cosigs 7 quorum 1599 ms
+ditlog: checkpoint 9 ops 1000 cosigs 7 quorum 1591 ms
+ditlog: checkpoint 10 ops 1000 cosigs 7 quorum 1599 ms
+ditlog: checkpoint 11 ops 1000 cosigs 7 quorum 1584 ms
+ditlog: checkpoint 12 ops 1000 cosigs 7 quorum 1613 ms
+ditlog: checkpoint 13 ops 1000 cosigs 7 quorum 1551 ms
+ditlog: checkpoint 14 ops 0 cosigs 7 quorum 122 ms
+ditlog: checkpoint 15 ops 0 cosigs 7 quorum 119 ms
+ditlog: checkpoint 16 ops 0 cosigs 7 quorum 127 ms

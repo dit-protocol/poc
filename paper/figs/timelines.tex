@@ -1,0 +1,38 @@
+% Exposure windows: key theft and recovery; contested enrolment.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=4pt]},
+  ev/.style={circle, fill=#1, inner sep=0pt, minimum size=4pt}, ev/.default=black,
+  lab/.style={font=\scriptsize, align=center},
+  ttl/.style={font=\small\bfseries, anchor=west}]
+%% (a)
+\node[ttl] at (-0.2,1.55) {(a) Identity key stolen};
+\fill[red!12] (0.6,0.0) rectangle (11.0,0.42); \node[red!50!black] at (4.7,0.21) {the domain can be impersonated};
+\fill[red!5] (11.0,0.0) rectangle (13.6,0.42); \node[red!50!black] at (12.3,0.21) {stale staples only};
+\draw[->, thick] (0,0) -- (14.85,0) node[right]{time};
+\foreach \x/\t/\c in {0.6/{theft; thief\\rotates $\IK$}/red!70!black, 3.2/{owner's monitor\\alerts (next anchor)}/black,
+  6.0/{owner notices,\\asks trustees}/black, 9.0/{$t$ trustees\\sign \op{recover}}/blue!60!black,
+  11.0/{recovery in\\next anchor}/blue!60!black, 13.6/{all clients\\bound}/green!40!black}
+  { \node[ev=\c] at (\x,0) {}; \node[lab, anchor=north, text=\c] at (\x,-0.12) {\t}; }
+\draw[<->] (0.6,0.75) -- node[above]{$\le I$} (3.2,0.75);
+\draw[<->] (6.0,0.75) -- node[above, align=center]{not bounded\\by the protocol} (9.0,0.75);
+\draw[<->] (9.0,0.75) -- node[above]{$\le I$} (11.0,0.75);
+\draw[<->] (11.0,0.75) -- node[above]{$\le\Df+\varepsilon$} (13.6,0.75);
+%% (b)
+\begin{scope}[yshift=-3.5cm]
+\node[ttl] at (-0.2,1.55) {(b) Momentary DNS control of a name with no active identity};
+\fill[yellow!25] (0.6,0.0) rectangle (5.0,0.42); \node at (2.8,0.21) {attacker's identity pending};
+\fill[yellow!25] (5.0,0.0) rectangle (10.0,0.42); \node at (7.5,0.21) {owner's identity pending};
+\fill[green!14] (10.0,0.0) rectangle (14.8,0.42); \node at (12.4,0.21) {owner's identity active};
+\draw[->, thick] (0,0) -- (14.85,0) node[right]{time};
+\foreach \x/\t/\c in {0.6/{attacker\\controls DNS,\\enrols}/red!70!black, 2.7/{owner's\\monitor alerts}/black,
+  5.0/{owner regains\\DNS, re-enrols}/blue!60!black, 10.0/{$\Da$ after\\re-enrolment}/green!40!black}
+  { \node[ev=\c] at (\x,0) {}; \node[lab, anchor=north, text=\c] at (\x,-0.12) {\t}; }
+\draw[<->] (0.6,0.75) -- node[above]{$<\Da$: the attacker's identity is never accepted} (5.0,0.75);
+\draw[<->] (5.0,0.75) -- node[above]{$\Da=24$\,h} (10.0,0.75);
+\node[font=\scriptsize\itshape, align=left, anchor=north west, text width=36mm] at (11.2,-0.15) {Against an \emph{active} identity the same DNS control has no effect; blocking a renewal needs control for the last 30 days of the lease.};
+\end{scope}
+\end{tikzpicture}
+\caption{\textbf{Exposure windows.} (a) After theft of the identity key, impersonation ends once the trustees' recovery is in an anchor and older anchors have gone stale (\cref{thm:recover}, \cref{rem:exposure}); only the owner's reaction time is unbounded. (b) An enrolment made with momentary DNS control is displaced before any client accepts it if the holder re-enrols within the activation delay (\cref{rem:dns}).}
+\label{fig:timelines}
+\end{figure}

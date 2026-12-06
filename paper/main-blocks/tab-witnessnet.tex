@@ -1,0 +1,16 @@
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Witnesses on an emulated wide-area network.} Log operator and seven witnesses as separate processes on separate hosts, round-trip times to the log of 10--222\,ms, map of $2^{20}$ identities. Quorum: time from sending the bundle until the fifth cosignature (median over the 10--11 checkpoints after enrolment); all: seventh cosignature. Loss is per direction on every witness link. Witness cost per operation: verify is the time spent re-executing the batch, CPU the witness process's processor time including receiving, decoding and saving its state, which dominates for small batches. All values measured.}
+\label{tab:witnessnet}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{\textbf{Quorum (ms) at loss}} & \textbf{All (ms)} & \multicolumn{2}{c}{\textbf{Witness, per op.}} \\
+\cmidrule(lr){3-5}\cmidrule(lr){7-8}
+\textbf{Ops.} & \textbf{Bundle (MB)} & \textbf{0\%} & \textbf{1\%} & \textbf{5\%} & \textbf{0\%} & \textbf{verify (\textmu s)} & \textbf{CPU (\textmu s)} \\
+\midrule
+10 & \res{wn_10_0_bundle_mb} & \res{wn_10_0_q50} & \res{wn_10_1_q50} & \res{wn_10_5_q50} & \res{wn_10_0_all50} & \res{wn_10_0_wverify} & \res{wn_10_0_wcpu} \\
+100 & \res{wn_100_0_bundle_mb} & \res{wn_100_0_q50} & \res{wn_100_1_q50} & \res{wn_100_5_q50} & \res{wn_100_0_all50} & \res{wn_100_0_wverify} & \res{wn_100_0_wcpu} \\
+1{,}000 & \res{wn_1000_0_bundle_mb} & \res{wn_1000_0_q50} & \res{wn_1000_1_q50} & \res{wn_1000_5_q50} & \res{wn_1000_0_all50} & \res{wn_1000_0_wverify} & \res{wn_1000_0_wcpu} \\
+\bottomrule
+\end{tabular}
+\end{table}

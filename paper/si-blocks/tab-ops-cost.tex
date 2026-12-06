@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Cost of each operation to the log and to a witness.} Cost of each operation to the log and to a witness, with $2^{20}$ identities in the map (measured, one core). The bundle is what the log operator sends a witness per operation.}
+\label{tab:ops-cost}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Operation} & \textbf{Log entry (B)} & \textbf{Bundle (B)} & \textbf{Witness (\textmu s)} & \textbf{Operations/s} \\
+\midrule
+\op{genesis} & \res{op_genesis_bytes} & \res{op_genesis_bundle} & \res{op_genesis_us} & \res{op_genesis_persec} \\
+\op{renew} & \res{op_renew_bytes} & \res{op_renew_bundle} & \res{op_renew_us} & \res{op_renew_persec} \\
+\op{rotate} & \res{op_rotate_bytes} & \res{op_rotate_bundle} & \res{op_rotate_us} & \res{op_rotate_persec} \\
+\op{delegate} & \res{op_delegate_bytes} & \res{op_delegate_bundle} & \res{op_delegate_us} & \res{op_delegate_persec} \\
+\op{recover} (3 of 5) & \res{op_recover_bytes} & \res{op_recover_bundle} & \res{op_recover_us} & \res{op_recover_persec} \\
+\bottomrule
+\end{tabular}
+\end{table}

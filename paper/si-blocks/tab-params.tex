@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Protocol parameters and the values used in the evaluation.}}
+\label{tab:params}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Symbol} & \textbf{Value} & \textbf{Meaning} \\
+\midrule
+$m,\ q,\ f$ & 7, 5, 2 & witnesses trusted by a client; cosignatures required; faulty witnesses tolerated ($2q-m>f$) \\
+$I$ & 1 h & interval between anchors \\
+$\Df$ & 24 h & freshness bound: maximum age of an anchor a client relies on \\
+$\varepsilon$ & 300 s & tolerated difference between a timestamp and a verifier's clock \\
+$\kappa$ & 4 & anchors by which a staple may trail the newest anchor a client holds \\
+$L$ & 90 d & maximum lease; renewal is expected after 60 days \\
+$\Da$ & 24 h & activation delay after genesis \\
+--- & $\le$ 48 h & lifetime of an epoch credential (keys change every 24 h) \\
+--- & $\le$ 8 d & lifetime of a logged delegation \\
+$t,\ n$ & 3, 5 & recovery threshold and number of trustees ($n\le 16$) \\
+\bottomrule
+\end{tabularx}
+\end{table}

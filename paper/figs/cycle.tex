@@ -1,0 +1,28 @@
+% One checkpoint interval as a message sequence.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=4pt]},
+  hd/.style={draw, rounded corners=2pt, minimum width=21mm, minimum height=6.5mm, align=center, fill=#1, font=\small},
+  act/.style={draw, fill=gray!10, rounded corners=1pt, align=center, inner sep=2.5pt, font=\scriptsize},
+  lab/.style={font=\scriptsize, inner sep=1pt, align=center}]
+\def\yb{-7.9}
+\foreach \x/\n/\c/\t in {0/ow/blue!7/Owner, 3.0/lo/orange!10/Log operator, 6.1/wi/orange!10/Witnesses ($m$), 9.2/sv/green!8/Server, 12.0/cl/green!8/Client} {
+  \node[hd=\c] (\n) at (\x,0) {\t};
+  \draw[gray] (\x,-0.33) -- (\x,\yb);
+}
+\draw[->] (0,-0.85) -- node[lab, above]{signed operation} (3.0,-0.85);
+\node[act] at (3.0,-1.65) {apply, append,\\update map, form $C'$};
+\draw[->] (3.0,-2.55) -- node[lab, above]{bundle $(C,\ \text{items},\ C')$} (6.1,-2.55);
+\node[act] at (6.1,-3.35) {Alg.~\ref{alg:witness}: re-execute,\\check $r_{\mathrm L}, r_{\mathrm M}, T$};
+\draw[->] (6.1,-4.25) -- node[lab, above]{cosignature on $C'$} (3.0,-4.25);
+\node[act] at (3.0,-5.0) {anchor $=$\\$C'+q$ cosignatures};
+\draw[->] (9.2,-5.95) -- node[lab, above]{fetch staple} (3.0,-5.95);
+\draw[->] (3.0,-6.45) -- node[lab, above]{anchor, $\st_d$, $\pi$} (9.2,-6.45);
+\draw[<->, thick] (9.2,-7.15) -- node[lab, above]{TLS 1.3 $+$ staple} (12.0,-7.15);
+\node[act] at (12.0,-7.6) {Alg.~\ref{alg:client}};
+\draw[decorate, decoration={brace, amplitude=4pt, mirror}] (-0.6,-0.65) -- node[left=5pt, align=right]{one\\interval\\(1 h)} (-0.6,-5.45);
+\draw[decorate, decoration={brace, amplitude=4pt}] (12.75,-5.75) -- node[right=5pt, align=left]{within\\$\Df$} (12.75,-7.85);
+\end{tikzpicture}
+\caption{\textbf{One checkpoint interval.} An operation is final once the anchor exists; servers re-staple once per anchor; clients talk only to servers. Witnesses never contact the DNS or the owner: everything they check is in the bundle.}
+\label{fig:cycle}
+\end{figure}

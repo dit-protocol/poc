@@ -1,0 +1,80 @@
+== primitive costs
+  mldsa65_keygen          113.73 us
+  mldsa65_sign            216.61 us
+  mldsa65_verify           31.61 us
+  ecdsa_p256_sign          30.59 us
+  ecdsa_p256_verify        64.92 us
+  ed25519_sign             17.01 us
+  ed25519_verify           37.37 us
+  mlkem768_keygen          50.06 us
+  mlkem768_encaps          32.67 us
+  mlkem768_decaps          47.83 us
+  x25519_keygen            33.95 us
+  x25519_ecdh              33.45 us
+  sha256_1k                 0.63 us
+  sha384_1k                 1.67 us
+  sha3_384_1k               2.72 us
+  sha384_node               0.22 us
+  sha3_384_node             0.29 us
+== map proofs
+  map n=1024: proof 501 B (max 629), 11.4 siblings, verify 2.9 us, build 0.0s
+  map n=8192: proof 646 B (max 822), 14.4 siblings, verify 3.6 us, build 0.0s
+  map n=65536: proof 790 B (max 966), 17.3 siblings, verify 4.7 us, build 0.4s
+  map n=1048576: proof 981 B (max 1159), 21.3 siblings, verify 5.4 us, build 9.1s
+  map n=8388608: proof 1127 B (max 1303), 24.4 siblings, verify 6.1 us, build 89.9s
+== witness re-execution
+  witness genesis   entry   7807 B, bundle    8816 B/op, verify   468.9 us/op
+  witness renew     entry   5613 B, bundle    8766 B/op, verify   465.3 us/op
+  witness rotate    entry   8678 B, bundle   11831 B/op, verify   212.1 us/op
+  witness delegate  entry   3417 B, bundle    6642 B/op, verify   111.7 us/op
+  witness recover   entry  21409 B, bundle   24562 B/op, verify   422.0 us/op
+== building deployment with 1048576 identities
+== client verification costs
+  anchor 247 us, state proof 6.1 us, credential 189 us, handshake signature 33 us, DNS proof 374 us
+== encoding
+  authenticator: binary 11690 B, JSON 15624 B
+== latency
+  rtt  10 ms  tls_hybrid_full      p50    12.3  p95    13.5  p99    14.1 ms  (n=800)
+  rtt  10 ms  dit_od_first         p50    24.8  p95    27.1  p99    28.1 ms  (n=800)
+  rtt  10 ms  dit_od_newdomain     p50    24.8  p95    26.6  p99    27.4 ms  (n=800)
+  rtt  10 ms  dit_od_repeat        p50    23.8  p95    24.8  p99    25.8 ms  (n=800)
+  rtt  10 ms  tls_hybrid_resumed   p50    12.2  p95    13.2  p99    13.9 ms  (n=800)
+  rtt  10 ms  dit_od_resumed       p50    12.2  p95    12.8  p99    13.0 ms  (n=800)
+  rtt  40 ms  tls_hybrid_full      p50    42.2  p95    43.9  p99    44.8 ms  (n=800)
+  rtt  40 ms  dit_od_first         p50    84.8  p95    86.6  p99    87.9 ms  (n=800)
+  rtt  40 ms  dit_od_newdomain     p50    84.2  p95    85.8  p99    86.8 ms  (n=800)
+  rtt  40 ms  dit_od_repeat        p50    84.0  p95    85.1  p99    86.5 ms  (n=800)
+  rtt  40 ms  tls_hybrid_resumed   p50    42.2  p95    42.8  p99    43.2 ms  (n=800)
+  rtt  40 ms  dit_od_resumed       p50    42.3  p95    43.2  p99    43.5 ms  (n=800)
+  rtt 150 ms  tls_hybrid_full      p50   153.0  p95   154.3  p99   154.8 ms  (n=800)
+  rtt 150 ms  dit_od_first         p50   305.6  p95   308.4  p99   309.7 ms  (n=800)
+  rtt 150 ms  dit_od_newdomain     p50   304.7  p95   306.7  p99   307.6 ms  (n=800)
+  rtt 150 ms  dit_od_repeat        p50   304.5  p95   305.4  p99   305.6 ms  (n=800)
+  rtt 150 ms  tls_hybrid_resumed   p50   152.7  p95   153.5  p99   153.8 ms  (n=800)
+  rtt 150 ms  dit_od_resumed       p50   152.5  p95   153.5  p99   154.5 ms  (n=800)
+== handshake bytes
+  tls_classic_full             C->S     320  S->C     1914  total     2234
+  tls_hybrid_full              C->S    1503  S->C     3002  total     4505
+  dit_od_first                 C->S    1666  S->C    30193  total    31859
+  dit_od_newdomain             C->S    1666  S->C    13439  total    15105
+  dit_od_repeat                C->S    1666  S->C     5081  total     6747
+  dit_ld_first                 C->S    1666  S->C    24981  total    26647
+  dit_ld_newdomain             C->S    1666  S->C     8227  total     9893
+  dit_ld_repeat                C->S    1666  S->C     5081  total     6747
+  dit_od_newanchor             C->S    1666  S->C     6047  total     7713
+  dit_ld_newanchor             C->S    1666  S->C     5999  total     7665
+  tls_hybrid_resumed           C->S    1665  S->C     1469  total     3134
+  dit_od_resumed               C->S    1688  S->C     1493  total     3181
+  pki_mldsa65_full             C->S    1503  S->C    22992  total    24495  (computed)
+  pki_mldsa44_full             C->S    1503  S->C    17245  total    18748  (computed)
+  ditc_od_full                 C->S    1503  S->C    13269  total    14772  (computed)
+  ditc_ld_full                 C->S    1503  S->C     7937  total     9440  (computed)
+== single-core server throughput
+  tls_classic_full           4361 hs/s  server 0.221 ms CPU/hs (util 0.97)  client 0.452 ms CPU/hs  errors 0
+  tls_hybrid_full            3163 hs/s  server 0.306 ms CPU/hs (util 0.97)  client 0.577 ms CPU/hs  errors 0
+  dit_od_newdomain           1699 hs/s  server 0.589 ms CPU/hs (util 1.00)  client 0.819 ms CPU/hs  errors 0
+  dit_ld_newdomain           1786 hs/s  server 0.555 ms CPU/hs (util 0.99)  client 0.668 ms CPU/hs  errors 0
+  dit_od_repeat              1882 hs/s  server 0.527 ms CPU/hs (util 0.99)  client 0.539 ms CPU/hs  errors 0
+  tls_hybrid_resumed         3657 hs/s  server 0.270 ms CPU/hs (util 0.99)  client 0.379 ms CPU/hs  errors 0
+  dit_od_resumed             3580 hs/s  server 0.270 ms CPU/hs (util 0.97)  client 0.395 ms CPU/hs  errors 0
+results written to results/bench

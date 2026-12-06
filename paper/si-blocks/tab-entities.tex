@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Participants, the secrets and state each holds, and what each is relied upon for.} $\Hash$ is SHA-384; all signature keys are ML-DSA-65.}
+\label{tab:entities}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Participant} & \textbf{Secret keys} & \textbf{State} & \textbf{Relied upon for} \\
+\midrule
+Domain owner & identity key $\IK$ & its sequence numbers & authorising its own operations \\
+Trustees ($n$ per domain) & one recovery key each & none & approving a recovery only when the owner asks (\secref{sec:recoveryauth}) \\
+DNS hierarchy & zone keys & zones & name authority at enrolment and renewal \\
+Log operator & none required & log entries, map, all states & availability only \\
+Witness & one cosigning key & last checkpoint, log frontier, map root & re-executing transitions; at most $f$ of $m$ may be faulty \\
+Monitor & none & a copy of the log & noticing unexpected operations on names it watches \\
+Server & epoch key $\EAK$ & current staple (anchor number, state, proof), epoch credential & nothing beyond holding $\EAK$ \\
+Client & none & witness public keys, quorum $q$, recent anchors, per-domain cache & nothing \\
+\bottomrule
+\end{tabularx}
+\end{table}

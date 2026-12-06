@@ -1,0 +1,19 @@
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Source of every class of reported result.} ``Measured'' means observed on running code; ``computed'' means derived from byte-exact encodings of real certificates and messages; ``projected'' means extrapolated from measured per-operation costs under a stated workload.}
+\label{tab:provenance}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{6.2cm}l@{}}
+\toprule
+\textbf{Result} & \textbf{How it was obtained} & \textbf{Status} \\
+\midrule
+Handshake size, processor time, latency: TLS~1.3 with ECDSA chain; DIT exporter profile; session resumption & Go \texttt{crypto/tls}, unmodified & measured \\
+Handshake size, processor time, latency: chains signed with ML-DSA-44 and ML-DSA-65; DIT certificate profile, offline delegation & OpenSSL~4.1; staple carried in a certificate extension (\res{ditc_carriage_extra}\,B more than specified, subtracted in size comparisons) & measured \\
+Handshake size: DIT certificate profile, logged delegation & byte-exact encoding; method agrees with the OpenSSL measurements to within \res{mvc_ditc_diff}\,B & computed \\
+Latency under round-trip time and loss & emulated network, kernel TCP, separate hosts & measured \\
+Cosigning latency, bundle size, witness processor time; behaviour under faults & log operator and seven witnesses as separate processes on emulated hosts & measured \\
+DNSSEC chain proof size and verification time & 1{,}451 real signed domains, and a synthetic hierarchy & measured \\
+Log growth and witness load at $10^7$--$10^9$ domains & measured per-operation costs, stated operation mix & projected \\
+Security properties & Theorems 1--6; exporter binding also in ProVerif & proved \\
+\bottomrule
+\end{tabularx}
+\end{table}

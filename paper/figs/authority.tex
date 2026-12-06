@@ -1,0 +1,53 @@
+% Who can cause a client to accept a key for d?
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=3.5pt]},
+  n/.style={draw, rounded corners=1.5pt, align=center, minimum height=6mm, inner sep=2pt, fill=gray!6},
+  ca/.style={draw, rounded corners=1pt, minimum width=6mm, minimum height=5mm, inner sep=1pt, fill=gray!6},
+  bad/.style={fill=red!14, draw=red!60!black},
+  good/.style={fill=green!10, draw=green!40!black},
+  ttl/.style={font=\small\bfseries, anchor=west},
+  note/.style={font=\scriptsize\itshape, align=left, text width=44mm, anchor=north west}]
+%% (a) Web PKI
+\begin{scope}
+  \node[ttl] at (-0.2,0.55) {(a) Web PKI};
+  \foreach \i in {0,...,5} {
+    \ifnum\i=3 \node[ca, bad] (ca\i) at (0.75*\i,0) {CA};
+    \else \node[ca] (ca\i) at (0.75*\i,0) {CA}; \fi }
+  \node[font=\scriptsize] at (4.55,0) {$\cdots$};
+  \node[n, minimum width=30mm] (cert) at (1.9,-1.5) {certificate for $d$};
+  \foreach \i in {0,...,5} { \draw[->, gray] (ca\i.south) -- (cert.north); }
+  \draw[->, thick, red!60!black] (ca3.south) -- (cert.north);
+  \node[n, good, minimum width=18mm] (cl) at (1.9,-2.9) {client};
+  \draw[->] (cert) -- node[right]{chain + SCTs} (cl);
+  \node[note] at (-0.2,-3.45) {Any trusted CA can vouch for any name. Mis-issuance is found afterwards in CT logs; revocation is by expiry.};
+\end{scope}
+%% (b) DANE
+\begin{scope}[xshift=5.4cm]
+  \node[ttl] at (-0.2,0.55) {(b) DANE};
+  \node[n, minimum width=18mm] (r) at (1.6,0) {root zone};
+  \node[n, minimum width=18mm] (t) at (1.6,-0.75) {TLD zone};
+  \node[n, bad, minimum width=18mm] (z) at (1.6,-1.5) {zone of $d$};
+  \draw[->] (r) -- (t); \draw[->] (t) -- (z);
+  \node[n, good, minimum width=18mm] (cl) at (1.6,-2.9) {client};
+  \draw[->] (z) -- node[right, align=left]{TLSA record,\\at every connection} (cl);
+  \node[note] at (-0.2,-3.45) {Authority is scoped to the DNS ancestors of $d$, but whoever answers for $d$ at the moment of lookup decides. No record of changes.};
+\end{scope}
+%% (c) DIT
+\begin{scope}[xshift=10.75cm]
+  \node[ttl] at (-0.2,0.55) {(c) DIT};
+  \node[n, minimum width=17mm] (z) at (0.85,0) {zone of $d$};
+  \node[n, fill=orange!10, minimum width=15mm] (log) at (0.7,-1.5) {log $+$ map};
+  \node[n, fill=orange!10, minimum width=13mm, align=center] (w) at (3.75,-1.5) {witnesses\\[-1pt]$q$ of $m$};
+  \draw[->] (z) -- node[left, align=right]{enrol,\\renew only} (log);
+  \draw[<->] (log) -- node[above]{re-execute} (w);
+  \node[n, good, minimum width=18mm] (cl) at (0.85,-2.9) {client};
+  \draw[->] (log) -- node[right, align=left]{anchor $+$ proof,\\stapled} (cl);
+  \node[n, fill=blue!7, minimum width=13mm, align=center] (k) at (3.75,0) {owner's\\[-1pt]keys};
+  \draw[->] (k) -- node[right, align=left]{all other\\changes} (w.north);
+  \node[note] at (-0.2,-3.45) {The DNS decides who first claims $d$. After that, only the owner's keys change the binding, every change is logged, and witnesses refuse invalid ones.};
+\end{scope}
+\end{tikzpicture}
+\caption{\textbf{Who can cause a client to accept a key for a domain $d$.} Red marks the single point whose compromise suffices for impersonation in each model; in (c), compromise of the zone of $d$ suffices only while $d$ has no active identity (\cref{thm:continuity}).}
+\label{fig:authority}
+\end{figure}

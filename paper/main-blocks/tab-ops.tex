@@ -1,0 +1,20 @@
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Operations.} Every accepted operation increments $\mathit{seq}$ and records its log index in $\mathit{lastOp}$. $\IK'$ and $\RA'$ denote new values carried in the operation; ``possession'' is a signature by the new identity key on the body.}
+\label{tab:ops}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Operation} & \textbf{Authorisation} & \textbf{Precondition at time $T$} & \textbf{Effect} \\
+\midrule
+\op{genesis} & DNSSEC chain showing that \texttt{\_dit.}$d$ commits to $(\fp(\IK'),\Hash(\RA'))$; possession of $\IK'$ & $d$ has no state, or is not live, or is pending; $T<\mathit{notAfter}'\le T+L$ & new state with $\IK'$, $\RA'$, $\mathit{notAfter}'$, $\mathit{since}=T$, $\mathit{rc}=0$ \\
+\addlinespace
+\op{renew} & signature by $\IK$; DNSSEC chain showing that \texttt{\_dit.}$d$ commits to the current $(\fp(\IK),\Hash(\RA))$ & live; next $\mathit{seq}$; $\mathit{notAfter}<\mathit{notAfter}'\le T+L$ & $\mathit{notAfter}\leftarrow\mathit{notAfter}'$ \\
+\addlinespace
+\op{rotate} & signature by $\IK$; possession of $\IK'$ & live; next $\mathit{seq}$ & $\IK\leftarrow\IK'$ \\
+\addlinespace
+\op{delegate} & signature by $\IK$ & live; next $\mathit{seq}$; logged delegation enabled; window at most 8 days & epoch-key fingerprint and validity window added to $\mathit{deleg}$ (the older of two entries is dropped) \\
+\addlinespace
+\op{recover} & signatures by $t$ distinct trustees of $\RA$, whose policy is opened in the operation; possession of $\IK'$ & live; counter equal to $\mathit{rc}+1$ & $\IK\leftarrow\IK'$; optionally $\RA\leftarrow\RA'$; $\mathit{rc}\leftarrow\mathit{rc}+1$; delegations cleared \\
+\bottomrule
+\end{tabularx}
+\end{table}

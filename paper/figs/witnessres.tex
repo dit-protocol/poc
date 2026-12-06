@@ -1,0 +1,45 @@
+% Distributed witness experiment: latency and fault behaviour.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.62\textwidth, height=5cm, xmode=log, log basis x=10, xtick={10,100,1000}, xticklabels={10,100,{1,000}},
+  xlabel={operations per checkpoint}, ylabel={time to cosignatures (ms)}, ymode=log, log basis y=10,
+  ytick={100,200,500,1000,2000}, yticklabels={100,200,500,{1,000},{2,000}}, ymin=120, ymax=3200, xmin=7, xmax=1400,
+  grid=major, grid style={gray!20}, tick label style={font=\scriptsize}, label style={font=\small},
+  title={\textbf{a}\enspace Seven witnesses, round-trip times 10--222\,ms}, title style={font=\small, at={(0,1)}, anchor=south west},
+  legend style={font=\scriptsize, at={(1.03,0.5)}, anchor=west, draw=none}, legend cell align=left]
+\addplot[mark=*, blue!60!black, thick] table[x=per, y=q0]{generated/witnessnet.dat}; \addlegendentry{quorum, no loss}
+\addplot[mark=square*, orange!80!black, thick] table[x=per, y=q1]{generated/witnessnet.dat}; \addlegendentry{quorum, 1\% loss}
+\addplot[mark=triangle*, red!70!black, thick] table[x=per, y=q5]{generated/witnessnet.dat}; \addlegendentry{quorum, 5\% loss}
+\addplot[mark=o, gray, thick, densely dashed] table[x=per, y=a0]{generated/witnessnet.dat}; \addlegendentry{all seven, no loss}
+\end{axis}
+\end{tikzpicture}
+
+\vspace{2mm}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=4 by 1, horizontal sep=0.35cm, yticklabels at=edge left},
+  width=0.29\textwidth, height=3.6cm, ymin=0, ymax=7.8, ytick={0,3,5,7}, xmin=1.5, xmax=20.5, xtick={5,10,15,20},
+  tick label style={font=\scriptsize}, label style={font=\small}, title style={font=\scriptsize},
+  grid=major, grid style={gray!15}]
+\nextgroupplot[ylabel={cosignatures}, title={two witnesses stopped}]
+\fill[red!8] (axis cs:1.5,0) rectangle (axis cs:20.5,4.5);
+\addplot[const plot mark mid, mark=*, mark size=1.2pt, blue!60!black, thick] table[x=n, y=down2]{generated/faults_timeline.dat};
+\draw[dashed, red!60!black] (axis cs:1.5,5) -- (axis cs:20.5,5);
+\nextgroupplot[title={three stopped, one returns}]
+\fill[red!8] (axis cs:1.5,0) rectangle (axis cs:20.5,4.5);
+\addplot[const plot mark mid, mark=*, mark size=1.2pt, blue!60!black, thick] table[x=n, y=down3]{generated/faults_timeline.dat};
+\draw[dashed, red!60!black] (axis cs:1.5,5) -- (axis cs:20.5,5);
+\nextgroupplot[title={one crashes, restarts}, xlabel={checkpoint}, xlabel style={at={(1.0,-0.18)}}]
+\fill[red!8] (axis cs:1.5,0) rectangle (axis cs:20.5,4.5);
+\addplot[const plot mark mid, mark=*, mark size=1.2pt, blue!60!black, thick] table[x=n, y=crash]{generated/faults_timeline.dat};
+\draw[dashed, red!60!black] (axis cs:1.5,5) -- (axis cs:20.5,5);
+\nextgroupplot[title={log equivocates}]
+\fill[red!8] (axis cs:1.5,0) rectangle (axis cs:20.5,4.5);
+\addplot[const plot mark mid, mark=*, mark size=1.2pt, blue!60!black, thick] table[x=n, y=fork]{generated/faults_timeline.dat};
+\draw[dashed, red!60!black] (axis cs:1.5,5) -- (axis cs:20.5,5);
+\end{groupplot}
+\node[font=\small, anchor=south west] at ([yshift=6.5mm]group c1r1.north west) {\textbf{b}\enspace Cosignatures per checkpoint under faults (100 operations, no loss)};
+\end{tikzpicture}
+\caption{\textbf{Witnesses as separate processes on an emulated wide-area network.} \textbf{a}, Median time from sending a checkpoint's bundle until the fifth (quorum) and seventh cosignature, against the number of operations per checkpoint; the map holds $2^{20}$ identities. \textbf{b}, Cosignatures obtained for each checkpoint in the four fault scenarios; a checkpoint is anchored when it reaches the quorum of five (dashed line), and the shaded region marks checkpoints that are not. With two witnesses stopped every checkpoint is anchored; with three stopped none is until one returns and catches up; a crashed witness restarts from its saved state; after an equivocation the log operator's version holds \res{wf_fork_cosigsa} cosignatures and the witnesses that received the other version refuse every later checkpoint, so the log halts. All values measured; numbers in \cref{tab:witnessnet} and Supplementary Tables~\ref{S-tab:wnper} and~\ref{S-tab:wnfaults}.}
+\label{fig:witnessres}
+\end{figure}

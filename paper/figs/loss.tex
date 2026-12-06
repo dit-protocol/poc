@@ -1,0 +1,37 @@
+% Time to an authenticated connection under round-trip time and loss.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2, horizontal sep=1.6cm, vertical sep=1.3cm},
+  width=0.47\textwidth, height=4.4cm, xtick={0,1,2,5}, xmin=-0.3, xmax=5.3, grid=major, grid style={gray!20},
+  tick label style={font=\scriptsize}, label style={font=\small}, title style={font=\small}, ymin=0]
+\nextgroupplot[title={40\,ms, median}, ylabel={ms}]
+\addplot[mark=square*, blue!60!black, thick] table[x=loss, y=tls_hybrid_full]{generated/net_40_p50.dat};
+\addplot[mark=triangle*, red!70!black, thick] table[x=loss, y=ossl_mldsa65]{generated/net_40_p50.dat};
+\addplot[mark=diamond*, orange!80!black, thick] table[x=loss, y=ossl_mldsa44]{generated/net_40_p50.dat};
+\addplot[mark=*, green!45!black, thick] table[x=loss, y=ossl_ditc]{generated/net_40_p50.dat};
+\addplot[mark=o, violet, thick, densely dashed] table[x=loss, y=dit_od_newdomain]{generated/net_40_p50.dat};
+\nextgroupplot[title={150\,ms, median}]
+\addplot[mark=square*, blue!60!black, thick] table[x=loss, y=tls_hybrid_full]{generated/net_150_p50.dat};
+\addplot[mark=triangle*, red!70!black, thick] table[x=loss, y=ossl_mldsa65]{generated/net_150_p50.dat};
+\addplot[mark=diamond*, orange!80!black, thick] table[x=loss, y=ossl_mldsa44]{generated/net_150_p50.dat};
+\addplot[mark=*, green!45!black, thick] table[x=loss, y=ossl_ditc]{generated/net_150_p50.dat};
+\addplot[mark=o, violet, thick, densely dashed] table[x=loss, y=dit_od_newdomain]{generated/net_150_p50.dat};
+\nextgroupplot[title={40\,ms, 95th percentile}, ylabel={ms}, xlabel={loss per direction (\%)}]
+\addplot[mark=square*, blue!60!black, thick] table[x=loss, y=tls_hybrid_full]{generated/net_40_p95.dat};
+\addplot[mark=triangle*, red!70!black, thick] table[x=loss, y=ossl_mldsa65]{generated/net_40_p95.dat};
+\addplot[mark=diamond*, orange!80!black, thick] table[x=loss, y=ossl_mldsa44]{generated/net_40_p95.dat};
+\addplot[mark=*, green!45!black, thick] table[x=loss, y=ossl_ditc]{generated/net_40_p95.dat};
+\addplot[mark=o, violet, thick, densely dashed] table[x=loss, y=dit_od_newdomain]{generated/net_40_p95.dat};
+\nextgroupplot[title={150\,ms, 95th percentile}, xlabel={loss per direction (\%)},
+  legend style={font=\scriptsize, at={(-0.12,-0.42)}, anchor=north, legend columns=3, draw=none}, legend cell align=left]
+\addplot[mark=square*, blue!60!black, thick] table[x=loss, y=tls_hybrid_full]{generated/net_150_p95.dat}; \addlegendentry{TLS, ECDSA chain (Go)}
+\addplot[mark=triangle*, red!70!black, thick] table[x=loss, y=ossl_mldsa65]{generated/net_150_p95.dat}; \addlegendentry{ML-DSA-65 chain (OpenSSL)}
+\addplot[mark=diamond*, orange!80!black, thick] table[x=loss, y=ossl_mldsa44]{generated/net_150_p95.dat}; \addlegendentry{ML-DSA-44 chain (OpenSSL)}
+\addplot[mark=*, green!45!black, thick] table[x=loss, y=ossl_ditc]{generated/net_150_p95.dat}; \addlegendentry{DIT certificate profile (OpenSSL)}
+\addplot[mark=o, violet, thick, densely dashed] table[x=loss, y=dit_od_newdomain]{generated/net_150_p95.dat}; \addlegendentry{DIT exporter profile (Go)}
+\end{groupplot}
+\end{tikzpicture}
+\caption{\textbf{Time to an authenticated connection under packet loss.} From the client's first TCP segment until it has authenticated the server, for a domain it has not seen before, between two emulated hosts at round-trip times of 40 and 150\,ms; 200 connections per point. Chains signed with ML-DSA exceed TCP's initial window of ten segments and need an extra round trip; the DIT certificate profile just fits within it. The exporter profile sends its authenticator after the handshake and needs one round trip more. Under loss the 95th percentiles of all configurations are dominated by retransmission timeouts. All values measured.}
+\label{fig:loss}
+\end{figure}

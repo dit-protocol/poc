@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Processor time and throughput.} Processor time per handshake and throughput of a server restricted to one core (measured). Client time is for a load generator on three cores and includes certificate-chain or DIT verification.}
+\label{tab:cpu}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Configuration} & \textbf{Handshakes/s} & \textbf{Server ms} & \textbf{Client ms} \\
+\midrule
+TLS~1.3, ECDSA chain, X25519 & \res{tp_tls_classic_full_hs} & \res{tp_tls_classic_full_srv} & \res{tp_tls_classic_full_cli} \\
+TLS~1.3, ECDSA chain, hybrid & \res{tp_tls_hybrid_full_hs} & \res{tp_tls_hybrid_full_srv} & \res{tp_tls_hybrid_full_cli} \\
+DIT exporter, offline delegation, new domain & \res{tp_dit_od_newdomain_hs} & \res{tp_dit_od_newdomain_srv} & \res{tp_dit_od_newdomain_cli} \\
+DIT exporter, logged delegation, new domain & \res{tp_dit_ld_newdomain_hs} & \res{tp_dit_ld_newdomain_srv} & \res{tp_dit_ld_newdomain_cli} \\
+DIT exporter, repeat visit & \res{tp_dit_od_repeat_hs} & \res{tp_dit_od_repeat_srv} & \res{tp_dit_od_repeat_cli} \\
+TLS~1.3 resumption, hybrid & \res{tp_tls_hybrid_resumed_hs} & \res{tp_tls_hybrid_resumed_srv} & \res{tp_tls_hybrid_resumed_cli} \\
+DIT resumption & \res{tp_dit_od_resumed_hs} & \res{tp_dit_od_resumed_srv} & \res{tp_dit_od_resumed_cli} \\
+\bottomrule
+\end{tabular}
+\end{table}

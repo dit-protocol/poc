@@ -1,0 +1,37 @@
+%% Supplementary Information for the Scientific Reports submission.
+\documentclass[11pt]{article}
+\input{preamble}
+\externaldocument[M-]{main}
+\renewcommand{\figurename}{Supplementary Figure}
+\renewcommand{\tablename}{Supplementary Table}
+\crefname{figure}{Supplementary Fig.}{Supplementary Figs.}
+\Crefname{figure}{Supplementary Figure}{Supplementary Figures}
+\crefname{table}{Supplementary Table}{Supplementary Tables}
+\Crefname{table}{Supplementary Table}{Supplementary Tables}
+\newcommand{\stab}[1]{Supplementary Table~\ref{#1}}
+\newcommand{\sfig}[1]{Supplementary Fig.~\ref{#1}}
+\newcommand{\secref}[1]{Methods, \emph{\nameref{M-#1}}}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{3ex}{1.5ex}{\large\bfseries}}
+\makeatother
+
+\title{\textbf{Supplementary Information}\\[6pt]\large Post-quantum authentication of web servers without certification authorities using key transparency anchored in the domain name system}
+\author{Debasish Tripathy}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent This document contains Supplementary Figures~1--\ref{lastfig}, Supplementary Tables~1--\ref{lasttab} and Supplementary Note~1. Theorems, algorithms, figures and tables without the prefix ``Supplementary'' refer to the main article. Items marked * are computed from byte-exact message encodings; all other measured values come from the benchmark program described in the main article's Methods.
+
+\input{supplementary-body}
+
+\makeatletter
+\def\@currentlabel{\thefigure}\label{lastfig}
+\def\@currentlabel{\thetable}\label{lasttab}
+\makeatother
+
+{\small
+\IfFileExists{supplementary-refs.tex}{\section{Supplementary References}\input{supplementary-refs}}{}
+}
+\end{document}

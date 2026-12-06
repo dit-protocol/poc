@@ -1,0 +1,5 @@
+loss tls_hybrid_full ossl_ecdsa ossl_mldsa44 ossl_mldsa65 ossl_ditc dit_od_newdomain dit_od_repeat tls_hybrid_resumed dit_od_resumed
+0 85.4 86.2 129.0 134.5 87.9 130.7 127.9 85.6 85.3
+1 85.4 86.2 128.8 134.4 87.9 131.0 127.6 84.8 85.2
+2 85.2 86.0 128.8 135.2 87.7 131.0 127.8 85.2 85.0
+5 85.4 86.5 130.1 170.5 127.9 170.8 128.6 85.4 85.4

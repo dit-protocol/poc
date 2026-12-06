@@ -1,0 +1,9 @@
+rtt 40 loss 0 done: sent 51146 delivered 51132 lost 0 qdrop 0 noroute 0
+rtt 40 loss 0.01 done: sent 102595 delivered 102108 lost 483 qdrop 0 noroute 0
+rtt 40 loss 0.02 done: sent 154523 delivered 153025 lost 1495 qdrop 0 noroute 0
+rtt 40 loss 0.05 done: sent 207687 delivered 203519 lost 4164 qdrop 0 noroute 0
+rtt 150 loss 0 done: sent 258386 delivered 254174 lost 4164 qdrop 0 noroute 0
+rtt 150 loss 0.01 done: sent 309539 delivered 304854 lost 4674 qdrop 0 noroute 0
+rtt 150 loss 0.02 done: sent 361105 delivered 355404 lost 5689 qdrop 0 noroute 0
+rtt 150 loss 0.05 done: sent 413952 delivered 405649 lost 8300 qdrop 0 noroute 0
+done: results/net

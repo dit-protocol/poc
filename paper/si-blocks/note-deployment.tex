@@ -1,0 +1,31 @@
+
+
+DIT cannot be deployed at once, and for a long period a client will meet servers with a CA certificate, a DIT identity, or both. This section sets out the client policies for that period, how conflicts are resolved, and what happens when parts of the system are unavailable.
+
+\paragraph{Client policies during coexistence.}
+We distinguish four policies, in order of increasing reliance on DIT (\stab{tab:policy}). A client may apply different policies to different domains.
+
+
+
+\sfig{fig:policy} gives the resulting decision procedure.
+
+
+\emph{Downgrade.} An attacker holding a mis-issued certificate will not offer DIT. A policy protects against this only if the client knows, without asking the server, that the domain is enrolled. Under \emph{Sticky} the client remembers it, in the manner of HTTP Strict Transport Security, with the lease end as the natural expiry; this protects returning clients. Under \emph{Dual} and \emph{DIT only} the client needs the set of enrolled domains, which a vendor can distribute alongside anchors as a compressed set, as is done for revocation\cite{crlite}; the map root authenticates it. We have not built this component.
+
+\emph{Conflict.} If a domain is known to be enrolled and DIT verification fails while the CA chain validates, the connection fails without a user override: the combination indicates either an attack or a misconfiguration that the operator must repair, and an override would restore exactly the attack the policy exists to stop. If DIT validates and the CA chain does not (for example an expired certificate), \emph{Dual} fails and \emph{DIT only} succeeds. An operator leaving DIT lets the lease lapse, after which clients revert to the CA chain; there is no faster exit, by design, since a faster one would be available to an attacker as well.
+
+\paragraph{Degradation.}
+\emph{Log or witness outage.} If no anchor is produced, servers keep stapling the last one and clients accept it until it is $\Df$ old; after that, verification fails closed. An outage longer than $\Df$ would make every DIT-only site unreachable, so a production deployment needs more than one independently operated log, with a domain enrolled in at least two and clients accepting a fresh state from any of them; the map and witness mechanisms are per log and unchanged. We specify and evaluate a single log. A larger $\Df$ trades revocation delay for outage tolerance, linearly.
+\emph{Server cannot reach the log.} The server's staple ages; clients that have seen newer anchors reject it after $\kappa$ intervals, others after $\Df$. Staple retrieval is the same operational task as certificate-status stapling.
+\emph{Client clock.} A client whose clock is wrong by more than $\varepsilon$ rejects fresh anchors, as it rejects valid certificates today.
+
+\paragraph{Migration of roots of trust.}
+A client vendor ships the log name, the witness keys and the quorum, as it ships CT log lists and root stores today, and updates them through the same channel. Adding a witness requires only that it start from a cosigned checkpoint. Removing one is a list update; clients must hold a set in which the quorum condition $2q-m>f$ still holds. During a change of witness set, anchors carry cosignatures from the union, so that clients on either list reach a quorum. A witness that signs two checkpoints with the same number has produced evidence anyone can verify, which gives vendors an objective removal criterion. The DNSSEC root key is the other trust anchor, used by witnesses and not by clients, and is rolled by the existing process.
+
+\paragraph{Server operators.}
+An operator needs a DNSSEC-signed zone, an identity key in a hardware module or offline, trustees, a daily job that creates an epoch key and has it certified, and an hourly job that fetches the staple. No interaction with a CA, and no domain-validation challenge, is involved. Lease renewal every 60 days is the only step that touches the DNS, and it reads the zone and does not change it.
+
+\paragraph{Path.}
+The exporter profile needs no change to TLS stacks and can be deployed as a library on servers and in a client or extension under the \emph{Observe} and \emph{Sticky} policies, at the cost of one round trip. The certificate profile becomes available as stacks implement the ML-DSA signature scheme. \emph{Dual} and \emph{DIT only} require the enrolled-set distribution and multiple logs described above, and vendor commitment to a witness programme; these are organisational prerequisites and we do not predict when they might be met.
+
+%% ===================================================================

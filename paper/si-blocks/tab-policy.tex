@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Client trust policies for the period in which CA certificates and DIT identities coexist.}}
+\label{tab:policy}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Policy} & \textbf{Accepts a connection when} & \textbf{Protects against} \\
+\midrule
+Observe & the CA chain validates; DIT is verified if offered and failures are reported, not enforced & nothing; yields compatibility data \\
+Sticky & the CA chain validates, and, for a domain that has previously authenticated with DIT, DIT also validates, until that identity's lease end & a mis-issued certificate, for returning clients \\
+Dual & both the CA chain and DIT validate, for every domain known to be enrolled & compromise of either system alone \\
+DIT only & DIT validates; no certificate is required & CA compromise entirely; needs knowledge of which domains are enrolled \\
+\bottomrule
+\end{tabularx}
+\end{table}

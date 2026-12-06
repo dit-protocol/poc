@@ -1,0 +1,4 @@
+{"config": "ossl_ecdsa", "handshakes_per_second": 938.1684168385368, "server_cpu_ms_per_handshake": 0.4355973140055426, "server_cpu_utilisation": 0.40866364245969883, "handshakes": 9382}
+{"config": "ossl_mldsa44", "handshakes_per_second": 1105.463206609811, "server_cpu_ms_per_handshake": 0.5321100859339666, "server_cpu_utilisation": 0.5882281218659848, "handshakes": 11055}
+{"config": "ossl_mldsa65", "handshakes_per_second": 964.01891244118, "server_cpu_ms_per_handshake": 0.5913221657504408, "server_cpu_utilisation": 0.570045751129103, "handshakes": 9641}
+{"config": "ossl_ditc", "handshakes_per_second": 819.2780447835365, "server_cpu_ms_per_handshake": 0.6446913218601245, "server_cpu_utilisation": 0.5281814456624764, "handshakes": 8193}

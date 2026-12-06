@@ -1,0 +1,37 @@
+% Client decision procedure during coexistence.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=4pt]},
+  q/.style={draw, diamond, aspect=2.2, inner sep=0.5pt, align=center, fill=blue!5, text width=19mm},
+  s/.style={draw, rounded corners=2pt, align=center, minimum height=7mm, inner sep=3pt, fill=gray!6},
+  ok/.style={s, fill=green!12, draw=green!40!black},
+  no/.style={s, fill=red!10, draw=red!60!black},
+  lab/.style={font=\scriptsize, inner sep=1.5pt}]
+\node[s] (start) at (0,0) {connection to $d$};
+\node[q] (known) at (0,-1.55) {is $d$ known to be enrolled?};
+\node[q] (ca1) at (-4.3,-3.2) {CA chain valid?};
+\node[no] (rej1) at (-7.2,-3.2) {reject};
+\node[ok, text width=34mm] (acc1) at (-4.3,-5.0) {accept; if DIT was offered and valid, remember $d$ until its lease ends (Sticky)};
+\node[q] (dit) at (3.0,-3.2) {DIT valid?\\(\cref{alg:client})};
+\node[no, text width=22mm] (rej2) at (6.6,-3.2) {reject, without user override};
+\node[q] (pol) at (3.0,-5.0) {policy is Dual?};
+\node[ok] (acc2) at (7.0,-5.0) {accept};
+\node[q] (ca2) at (3.0,-6.8) {CA chain valid?};
+\node[ok] (acc3) at (6.6,-6.8) {accept};
+\node[no] (rej3) at (-0.3,-6.8) {reject};
+\draw[->] (start) -- (known);
+\draw[->] (known) -| node[lab, pos=0.2, above]{no} (ca1);
+\draw[->] (known) -| node[lab, pos=0.2, above]{yes} (dit);
+\draw[->] (ca1) -- node[lab, above]{no} (rej1);
+\draw[->] (ca1) -- node[lab, right]{yes} (acc1);
+\draw[->] (dit) -- node[lab, above]{no} (rej2);
+\draw[->] (dit) -- node[lab, right]{yes} (pol);
+\draw[->] (pol) -- node[lab, above, align=center]{no: Sticky\\or DIT only} (acc2);
+\draw[->] (pol) -- node[lab, right]{yes} (ca2);
+\draw[->] (ca2) -- node[lab, above]{yes} (acc3);
+\draw[->] (ca2) -- node[lab, above]{no} (rej3);
+\node[font=\scriptsize\itshape, align=left, text width=50mm, anchor=north west] at (-7.85,-6.0) {``Known to be enrolled'': remembered from an earlier DIT connection (Sticky), or listed in a vendor-distributed enrolled set authenticated by the map root (Dual, DIT only).};
+\end{tikzpicture}
+\caption{\textbf{Client decision procedure during coexistence.} Client decision procedure while CA certificates and DIT coexist (\cref{tab:policy}).. The left branch is today's behaviour. Once a domain is known to be enrolled, a failed DIT check is never overridden by a valid CA chain: that combination is exactly what an attacker holding a mis-issued certificate presents.}
+\label{fig:policy}
+\end{figure}

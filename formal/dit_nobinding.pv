@@ -1,0 +1,84 @@
+(* Negative control for dit_exporter.pv: identical, except that the epoch key
+   signs the domain name only and NOT the exported value.  ProVerif must find
+   the relay attack: agreement (Q1) and secrecy (Q2) are both false.  This
+   shows that the properties proved for the real model come from the binding
+   and are not artefacts of the model.                                     *)
+
+free c: channel.
+
+type skey.   type pkey.  type rand.  type ct.  type key.
+type sskey.  type spkey. type nonce.
+
+(* Key encapsulation *)
+fun pk(skey): pkey.
+fun kem_ct(pkey, rand): ct.
+fun kem_ss(pkey, rand): key.
+reduc forall sk: skey, r: rand; decap(kem_ct(pk(sk), r), sk) = kem_ss(pk(sk), r).
+
+(* Signatures; a signature does not hide its message *)
+fun spk(sskey): spkey.
+fun sign(bitstring, sskey): bitstring.
+reduc forall m: bitstring, k: sskey; verify(sign(m, k), m, spk(k)) = true.
+reduc forall m: bitstring, k: sskey; getmsg(sign(m, k)) = m.
+
+(* Key schedule: each output depends on the KEM secret and a transcript *)
+fun finished(key, bitstring): bitstring.
+fun traffic(key, bitstring): key.
+fun exporter(key, bitstring): bitstring.
+
+(* Record protection *)
+fun senc(bitstring, key): bitstring.
+reduc forall m: bitstring, k: key; sdec(senc(m, k), k) = m.
+
+free dom: bitstring.                 (* the domain name, public *)
+free request: bitstring [private].   (* client application data *)
+
+event ServerAuth(bitstring, bitstring, key).
+event ClientAccept(bitstring, bitstring, key).
+
+query t: bitstring, k: key; event(ClientAccept(dom, t, k)).                 (* Q0 *)
+query t: bitstring, k: key;
+      inj-event(ClientAccept(dom, t, k)) ==> inj-event(ServerAuth(dom, t, k)). (* Q1 *)
+query attacker(request).                                                    (* Q2, Q2' *)
+
+let Client(ikpub: spkey) =
+  new skC: skey; new nc: nonce;
+  out(c, (nc, pk(skC)));
+  in(c, (ns: nonce, x: ct, fs: bitstring));
+  let ss = decap(x, skC) in
+  let tr1 = (nc, pk(skC), ns, x) in
+  if fs = finished(ss, tr1) then
+  let tr2 = (tr1, fs) in
+  out(c, finished(ss, tr2));
+  let k = traffic(ss, tr2) in
+  let e = exporter(ss, tr2) in
+  in(c, m: bitstring);
+  let (eakpub: spkey, cred: bitstring, sg: bitstring) = sdec(m, k) in
+  if verify(cred, (dom, eakpub), ikpub) = true then
+  if verify(sg, dom, eakpub) = true then
+  event ClientAccept(dom, tr2, k);
+  out(c, senc(request, k)).
+
+let Server(eak: sskey, cred: bitstring) =
+  in(c, (nc: nonce, pkc: pkey));
+  new ns: nonce; new r: rand;
+  let x = kem_ct(pkc, r) in
+  let ss = kem_ss(pkc, r) in
+  let tr1 = (nc, pkc, ns, x) in
+  let fs = finished(ss, tr1) in
+  out(c, (ns, x, fs));
+  let tr2 = (tr1, fs) in
+  in(c, fc: bitstring);
+  if fc = finished(ss, tr2) then
+  let k = traffic(ss, tr2) in
+  let e = exporter(ss, tr2) in
+  event ServerAuth(dom, tr2, k);
+  out(c, senc((spk(eak), cred, sign(dom, eak)), k)).
+
+process
+  new ik: sskey; out(c, spk(ik));
+  (   (! Client(spk(ik)))
+    | (! new eak: sskey; out(c, spk(eak));
+         ( (! Server(eak, sign((dom, spk(eak)), ik)))
+         | (phase 1; out(c, eak)) ))        (* later disclosure of epoch keys *)
+    | (phase 1; out(c, ik)) )               (* later disclosure of the identity key *)

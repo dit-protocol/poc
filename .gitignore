@@ -1,0 +1,12 @@
+bin/
+*.state
+*.key
+*.sock
+*.aux
+*.log
+!results/**/*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.build.log
+__pycache__/

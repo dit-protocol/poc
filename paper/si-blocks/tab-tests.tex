@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Adversarial scenarios in the artifact's test suite and the observed outcome.} Each is one or more assertions in \texttt{sim/sim\_test.go}.}
+\label{tab:tests}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+\textbf{Cap.} & \textbf{Scenario} & \textbf{Outcome} \\
+\midrule
+A1 & Server presents another domain's valid state and credential & client rejects: state is for another domain \\
+A1 & Epoch credential signed by a key other than the identity key & client rejects \\
+A1 & Anchor with 4 of 5 cosignatures, a repeated cosignature, or unknown witnesses & client rejects \\
+A2 & Operator reports a wrong map root or log root, back-dates a checkpoint, or replays a logged operation & every witness refuses to cosign \\
+A2 & Operator presents two different successors of one checkpoint & witness cosigns one, refuses the other \\
+A2 & Witness is asked to skip checkpoints, or to cosign an old one & refused; catch-up without cosigning succeeds \\
+A5 & DNS-authorised genesis against an active identity & refused \\
+A5 & Renewal with a DNS record committing to other keys & refused \\
+A5 & Enrolment by a party with momentary DNS control; holder re-enrols within $\Da$ & first enrolment displaced before any client accepts it \\
+A7 & Thief rotates the identity key repeatedly; trustees' earlier recovery is then submitted & recovery applies; thief's later operations refused \\
+A7 & Thief attempts a recovery without trustees, or with $t-1$ & refused \\
+A7 & Thief replays its last valid staple after recovery & accepted within $\Df$ by a client holding no newer anchor; rejected after $\kappa$ newer anchors or after $\Df$ \\
+--- & Lease lapses & clients reject; DNS holder re-enrols; unusable until $\Da$ passes \\
+--- & Offline credential for a domain with logged delegation & client rejects \\
+--- & Resumption after the verified epoch key has expired & not offered; full authentication fails \\
+\bottomrule
+\end{tabularx}
+\end{table}

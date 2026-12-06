@@ -1,0 +1,245 @@
+%% Scientific Reports submission: DIT.
+%% Build with ./build.sh (compiles the Supplementary Information and the
+%% manuscript twice each and writes the reference list into main-refs.tex).
+%% Every reported number comes from generated/results.tex (ditbench) or
+%% generated/results-ext.tex (experiments/analyze.py).
+\documentclass[11pt]{article}
+\input{preamble}
+\usepackage{lineno}
+\usepackage{placeins}
+\externaldocument[S-]{supplementary}
+
+\newcommand{\stab}[1]{Supplementary Table~\ref{S-#1}}
+\newcommand{\sfig}[1]{Supplementary Fig.~\ref{S-#1}}
+\newcommand{\snote}[1]{Supplementary Note~1}
+\newcommand{\secref}[1]{\emph{\nameref{#1}}}
+
+\title{\textbf{Witness-validated key transparency for post-quantum authentication of web servers without certification authorities}}
+\author{Debasish Tripathy\textsuperscript{1,*}\\[4pt]
+{\small \textsuperscript{1}Manipal Institute of Technology Bengaluru, Manipal Academy of Higher Education, Manipal, India}\\
+{\small \textsuperscript{*}\todo{corresponding author e-mail address}}}
+\date{}
+
+\begin{document}
+\maketitle
+\linenumbers
+
+\begin{abstract}
+\noindent
+We present DIT, a protocol that authenticates web servers without certification authorities.
+Every change to a domain's identity is recorded in a public log, and independent witnesses re-execute each state transition before cosigning, so a client trusts a domain's current key after checking one quorum-signed checkpoint and one short proof.
+This yields bounded revocation: a key change binds every client within a day, without online status checks.
+It also yields recovery: a quorum of trustees replaces a stolen identity key, and the thief cannot block the replacement.
+The Domain Name System (DNS), signed with its classical security extensions (DNSSEC), is consulted only at enrolment and lease renewal; a quantum adversary could therefore enrol names that have no identity, but not displace existing ones.
+All other signatures use the post-quantum scheme ML-DSA-65, over unmodified Transport Layer Security (TLS) 1.3.
+We prove six properties by reduction and evaluate an implementation on an emulated wide-area network: seven witnesses anchored checkpoints of 100 operations in \res{wn_100_0_q50}\,ms at the median, and in \res{wn_100_5_q50}\,ms with 5\% packet loss.
+Measured on OpenSSL, a DIT handshake completed in two round trips, one fewer than a certificate chain signed with ML-DSA-65.
+\end{abstract}
+
+%% ===================================================================
+\section{Introduction}\label{sec:intro}
+
+Transport Layer Security (TLS) authenticates a web server by a chain of certificates that ends at a certification authority (CA) trusted by the client.
+Every trusted CA can issue a certificate for every name, so a name is only as secure as the weakest CA, as the DigiNotar compromise showed\cite{diginotar}.
+Certificate Transparency (CT)\cite{rfc6962,rfc9162} makes mis-issuance visible after the fact but does not prevent it.
+Revocation does not reach clients reliably\cite{liu-revocation,chuat-sok}: online status checks have been largely abandoned\cite{le-ocsp}, and certificate lifetimes are instead being cut to 47 days by 2029\cite{cabf-sc081}, so that expiry serves as revocation with a delay equal to the remaining lifetime.
+Post-quantum cryptography adds a cost: hybrid key agreement is standardised for TLS~1.3\cite{rfc9954,rfc10024}, but a conventional chain signed with ML-DSA\cite{fips204}, with two CT proofs, carries five signatures and two public keys, \res{ossl_mldsa65_s2c} bytes from the server at the ML-DSA-65 parameter set.
+
+DNS-Based Authentication of Named Entities (DANE)\cite{rfc6698} removes the CA by publishing the server's key in the Domain Name System (DNS), signed with the DNS Security Extensions (DNSSEC)\cite{rfc4033}.
+Authority is then scoped to the DNS ancestors of a name, but DANE keeps no history: whoever controls a zone, however briefly, can publish a different key without a durable trace, and hijacking of DNS infrastructure for this purpose has been documented at scale\cite{akiwate}.
+It has no recovery from a lost or stolen key other than editing the zone, and its freshness depends on DNS lookups at connection time.
+
+\input{figs/authority}
+
+Here we present DIT, which keeps the DNS as the authority for who may first claim a name and moves everything after that claim into a public log of identity changes (\cref{fig:authority}).
+Its contribution is threefold.
+\emph{Witness-validated state transitions.}
+Domain identities form a replicated state machine with five operations and one validity function.
+The log operator is not trusted: independent witnesses re-execute every operation, recompute the log and map roots from proofs, and cosign only valid checkpoints, so a quorum-signed checkpoint certifies that every domain's current state results from authorised operations.
+Existing transparency witnesses check only that a log grows by appending\cite{c2sp-witness}; key transparency systems leave the validity of an entry to the affected user\cite{coniks,draft-keytrans}.
+\emph{Bounded revocation.}
+A client accepts a domain's state only under a checkpoint younger than a freshness bound of 24 hours, and the server staples the proof, so a key change binds every client within that bound and no third party is queried.
+\emph{Recovery that a thief cannot block.}
+A threshold of trustees can replace the identity key; the identity key cannot alter the trustees, and operations made with a stolen key cannot invalidate a recovery already signed.
+A brief DNS compromise cannot displace an identity once it is active.
+
+Two dependencies are stated throughout rather than hidden.
+DNSSEC is consulted at enrolment and at each lease renewal, its signatures are classical, and DIT is usable only for signed zones.
+And we distinguish measured from computed results: handshake sizes, processor time and latency are measured on two unmodified TLS stacks, Go's and OpenSSL's; only the size of one configuration and the load at populations beyond our testbed are computed or projected (Methods, \cref{tab:provenance}).
+All signatures use ML-DSA-65, DIT runs over TLS~1.3 as standardised, we prove six security properties with explicit bounds and check the TLS binding in ProVerif\cite{proverif}, and every number in this article is generated by the experiment programs.
+
+%% ===================================================================
+\section{Results}\label{sec:results}
+
+\subsection{Design of DIT}\label{sec:overview}
+
+\Cref{fig:overview} shows the participants; \stab{tab:entities} lists the keys and state of each.
+A domain owner holds an \emph{identity key} and appoints $n$ \emph{trustees}, any $t$ of whom form a \emph{recovery authority}, and publishes a commitment to both in a DNSSEC-signed record.
+A \emph{log operator} keeps an append-only log of all operations and a map from each domain to its current state.
+\emph{Witnesses} re-execute every operation and cosign the result.
+A \emph{server} holds a short-lived \emph{epoch key}, authorised by the identity key, and staples proof of its domain's state to each connection.
+A \emph{client} knows only the witnesses' public keys and a quorum, and contacts no one but the server; \emph{monitors} read the log and alert owners to operations they did not issue.
+
+\input{main-blocks/fig-overview}
+
+The log is a Merkle tree of operations, as in CT\cite{rfc9162}; the map is a sparse Merkle tree from the hash of each name to the hash of its state\cite{smt-dahlberg} (\sfig{fig:structures}).
+A \emph{checkpoint} commits to both roots and carries a counter and a timestamp; an \emph{anchor} is a checkpoint with the cosignatures of a quorum of witnesses, produced every hour, and is the only statement about the global state a client accepts.
+Five operations change a domain's state: \op{genesis}, \op{renew}, \op{rotate}, \op{delegate} and \op{recover} (\cref{fig:lifecycle}; Methods, \cref{tab:ops}).
+Only \op{recover}, which needs trustee signatures, can change the recovery authority; recoveries are ordered by their own counter, and there is no cancel operation.
+The DNS is consulted only when a name has no active identity and at each renewal of the 90-day lease.
+A new identity is not accepted by clients for 24 hours, during which a later DNS-authorised enrolment replaces it.
+
+\input{figs/lifecycle}
+
+At each checkpoint the log operator sends each witness a bundle with every operation, the domain's prior state and a map proof against the running map root (\sfig{fig:cycle}).
+A witness keeps only its last checkpoint, a logarithmic-size log frontier and the map root; it applies the same transition function as the log operator, recomputes both roots, checks the timestamp against its clock and cosigns only if all match (Methods, \cref{alg:witness}).
+A client accepts a state only under an anchor younger than 24 hours, checks the domain's map proof and the epoch key's authorisation, and then the epoch key's signature on the connection (\cref{alg:client}).
+
+\subsection{Authentication over unmodified TLS 1.3}\label{sec:tlsres}
+
+DIT binds the epoch key to a TLS~1.3 connection without changing the handshake, key schedule or cipher suites, with the hybrid key agreement X25519MLKEM768\cite{rfc10024} (\cref{fig:bindings}).
+In the \emph{certificate profile} the epoch credential is an X.509 certificate issued by the identity key, the staple travels with it, and the server signs the handshake with ML-DSA-65\cite{draft-tls-mldsa}.
+In the \emph{exporter profile}, for stacks without ML-DSA, the server signs a value exported from the connection after the handshake\cite{rfc8446}; it depends on the whole transcript and so authenticates this connection only.
+With offline delegation the identity key signs epoch credentials without touching the log; with logged delegation clients accept only epoch keys listed in the domain's state, which makes every use of the identity key public and leaves one signature and one public key in the handshake.
+
+\input{main-blocks/fig-bindings}
+
+\subsection{Security properties}\label{sec:security}
+
+We consider a quantum polynomial-time adversary that controls the network and may additionally hold any of nine capabilities, from control of the log operator to the keys of a quorum of trustees, against six goals (Methods, \cref{def:cap,def:goals}); \cref{tab:matrix} gives every outcome.
+The theorems rest on collision resistance of SHA-384, unforgeability of ML-DSA-65, chosen-ciphertext security of ML-KEM-768, pseudorandomness of the key derivation and, for continuity only, DNSSEC (\sfig{fig:proofmap}); complete game-based proofs with explicit bounds are in Methods.
+
+\input{main-blocks/tab-matrix}
+
+\emph{Ledger integrity} (\cref{thm:ledger}): any anchor certifies a state produced solely by authorised operations and no two anchors conflict, provided at most $f$ of $m$ witnesses are faulty with $2q-m>f$; we use $m=7$, $q=5$, $f=2$.
+\emph{Bounded staleness} (\cref{thm:stale}): an operation logged at time $T$ binds every client from $T$ plus the freshness bound and the clock tolerance.
+\emph{Server authentication} (\cref{thm:auth}): a client accepting an epoch key shares its handshake transcript with exactly one session of the server holding that key.
+\emph{Session-key secrecy} (\cref{thm:secrecy}) holds with forward secrecy and relies on ML-KEM alone; we follow the dual-PRF argument for hybrid key exchange in TLS~1.3\cite{rfc9954,bindel}, state the property of HMAC it needs as an assumption\cite{backendal}, and do not claim the hybrid to be a chosen-ciphertext-secure key-encapsulation mechanism in isolation\cite{sp800-227}.
+\emph{Identity continuity} (\cref{thm:continuity}): once an identity is active, the only operation not issued by its owner can be a DNS-authorised enrolment after the owner's lease has lapsed, at a time when the adversary controls the DNS.
+\emph{Recoverability} (\cref{thm:recover}): an adversary holding every identity key the owner has used, but fewer than $t$ trustee keys, can neither change the recovery authority nor invalidate a signed recovery, and impersonation ends within the freshness bound of the recovery's inclusion.
+That trustees sign only legitimate requests is a procedural assumption, separate from unforgeability; Methods specifies four authorisation procedures and when each is sound.
+
+\Cref{fig:timelines} shows the two exposure windows that remain: after theft of an identity key, only the owner's reaction time is unbounded; after momentary control of the DNS of a name without an active identity, the holder displaces the adversary's enrolment before any client accepts it by re-enrolling within 24 hours.
+Because only continuity depends on DNSSEC, a quantum adversary able to forge DNSSEC signatures can enrol names without an active identity but cannot displace existing identities (\cref{cor:pq}).
+A ProVerif model of the exporter binding confirms injective agreement and secrecy for unbounded sessions, also after later disclosure of all long-term keys; removing the exported value from the signed message yields the expected relay attack\cite{bhargavan-triple}.
+The test suite plays each adversary capability against the running system (\stab{tab:tests}).
+
+\input{figs/timelines}
+
+\subsection{Witnesses on a wide-area network}\label{sec:wan}
+
+To test witness validation outside a single process, we ran the log operator and seven witnesses as separate processes on separate emulated hosts, at round-trip times of 10 to 222\,ms from the log, with the log's map holding $2^{20}$ identities (Methods).
+\Cref{tab:witnessnet} and \cref{fig:witnessres}a give the results.
+With 100 operations per checkpoint and no loss, the quorum of five cosignatures was complete after \res{wn_100_0_q50}\,ms at the median and all seven after \res{wn_100_0_all50}\,ms; each witness spent \res{wn_100_0_wverify}\us{} of verification per operation, mostly checking DNSSEC chains.
+Three components make up this time: the round trips of the fifth-nearest witness (\stab{tab:wnper}), the transfer of the \res{wn_100_0_bundle_mb}\,MB bundle over a witness's 100\,Mbit/s link (about \res{wn_100_0_xfer}\,ms), and re-execution (about \res{wn_100_0_vms}\,ms), so that even the nearest witness answered after \res{wn_100_0_w1}\,ms.
+With 5\% packet loss on every witness link the median time to quorum rose to \res{wn_100_5_q50}\,ms.
+Batches of 1{,}000 operations (\res{wn_1000_0_bundle_mb}\,MB) were anchored after \res{wn_1000_0_q50}\,ms, of which transfer accounts for about \res{wn_1000_0_xfer}\,ms and re-execution for about \res{wn_1000_0_vms}\,ms; every checkpoint in these runs was anchored.
+
+\input{main-blocks/tab-witnessnet}
+
+The fault scenarios behaved as \cref{thm:ledger} predicts (\cref{fig:witnessres}b; \stab{tab:wnfaults}).
+With the two most distant witnesses stopped, \res{wf_down2_anchoredafter} of \res{wf_down2_after} later checkpoints were anchored.
+With three stopped, no checkpoint could be anchored (\res{wf_down3_stalled} of \res{wf_down3_mid} stalled), so safety was kept at the cost of liveness; when one witness returned, the log operator replayed the \res{wf_down3_w5catchups} checkpoints it had missed, which it re-executed without cosigning them, and anchoring resumed.
+A witness killed without warning restarted from its saved state and caught up in the same way.
+When the log operator sent one successor checkpoint to three witnesses and a different one to the other four, the two versions received \res{wf_fork_cosigsa} and \res{wf_fork_cosigsb} cosignatures, neither reached the quorum, and no later checkpoint could be anchored: an equivocating operator halts its own log rather than splitting clients' views.
+
+\input{figs/witnessres}
+
+\subsection{DNSSEC chains of real domains}\label{sec:dnsreal}
+
+Witnesses verify a DNSSEC chain for every enrolment and renewal, so we measured chains from the real DNS.
+Of \res{dr_domains} domains from the Tranco list (the top 5{,}000 and a random sample from the rest of the top million), \res{dr_ok} (\res{dr_signedpct}\% of those resolving) had a chain that verified from the root trust anchor; \res{dr_insecure} more were signed zones whose parent publishes no delegation signer, and so cannot be validated.
+The median chain proof was \res{dr_proofp50} bytes (99th percentile \res{dr_proofp99}, maximum \res{dr_proofmax}), against \res{size_dnsproof} bytes in our synthetic hierarchy, because real zones publish several keys (median \res{dr_dnskeysp50} on the path) and the root signs with RSA.
+Verification took \res{dr_verifyp50}\us{} at the median and \res{dr_verifyp99}\us{} at the 99th percentile.
+Of the verified chains, \res{dr_depththreepct}\% have three zones (root, top-level domain, domain), and for \res{dr_ecdsapct}\% the zone holding the domain's records signs with ECDSA P-256 (\sfig{fig:dnscdf}).
+The earliest-expiring signature on a chain was valid for a median of \res{dr_minvalidp50} hours after collection, so an owner must fetch the chain shortly before submitting a renewal.
+Of the collected chains, \res{dr_verifyfail} (\res{dr_failpct}\%) did not verify, all at a DNSKEY record set (no validating signature, or the set missing from the answer); we have not established whether these are errors of the zones or of our collector.
+With the real median proof, a renewal log entry is \res{dr_renew_entry} bytes, and the projected log growth for $10^8$ domains is \res{dr_load_1e8_tb}\,TB per year.
+
+\subsection{Cost of post-quantum authentication}\label{sec:cost}
+
+\Cref{tab:summary} summarises handshake size, server processor time and latency.
+Measured on OpenSSL, a conventional chain signed with ML-DSA-65 carries \res{ossl_mldsa65_total} bytes in total; the DIT certificate profile carries \res{ossl_ditc_spec_total} bytes with offline delegation, and \res{bytes_ditc_ld_full_total} bytes with logged delegation (computed).
+The saving is in what is signed: a conventional handshake carries five signatures, DIT two or one, and the map proof that replaces the others is under 1\,kB (\sfig{fig:composition}).
+Every post-quantum configuration remains several times larger than the \res{bytes_tls_hybrid_full_total}-byte handshake with an ECDSA chain.
+
+\input{main-blocks/tab-summary}
+
+Size matters because a server may send only ten TCP segments before it must wait for an acknowledgement\cite{rfc6928,sikeridis}.
+On a 40\,ms path without loss, the ML-DSA-65 and ML-DSA-44 chains needed \res{net_40_0_ossl_mldsa65_rtn} round trips from the client's first TCP segment to an authenticated connection (\res{net_40_0_ossl_mldsa65_p50} and \res{net_40_0_ossl_mldsa44_p50}\,ms at the median), whereas the DIT certificate profile, whose server flight just fits in ten segments, needed \res{net_40_0_ossl_ditc_rtn} (\res{net_40_0_ossl_ditc_p50}\,ms), as did conventional TLS with an ECDSA chain (\res{net_40_0_tls_hybrid_full_p50}\,ms) (\cref{fig:loss}).
+The exporter profile needed \res{net_40_0_dit_od_newdomain_rtn}, because its authenticator follows the handshake; DIT with session resumption needed \res{net_40_0_dit_od_resumed_rtn}.
+Loss affects the configurations in two ways.
+Retransmission timeouts dominate the tails of all of them: at 150\,ms and 5\% loss the 95th percentile was \res{net_150_5_ossl_mldsa65_p95}\,ms for the ML-DSA-65 chain, \res{net_150_5_ossl_ditc_p95}\,ms for the certificate profile and \res{net_150_5_tls_hybrid_full_p95}\,ms for TLS with an ECDSA chain.
+Size shows in the median, because a larger flight is more likely to lose a segment that costs a round trip: at 5\% loss the median rose to \res{net_150_5_ossl_mldsa65_rtn} round trips for the ML-DSA-65 chain (\res{net_150_5_ossl_mldsa65_p50}\,ms) and to \res{net_150_5_ossl_ditc_rtn} for the certificate profile (\res{net_150_5_ossl_ditc_p50}\,ms), and stayed at \res{net_150_5_tls_hybrid_full_rtn} with an ECDSA chain.
+No connection failed; full distributions are in \stab{tab:net40} and \stab{tab:net150}.
+
+\input{figs/loss}
+
+A server restricted to one core spent \res{tp_dit_od_newdomain_srv}\,ms of processor time per DIT exporter handshake on Go, against \res{tp_tls_hybrid_full_srv}\,ms with an ECDSA chain; the difference is the one ML-DSA-65 signature per handshake, which any server authenticating with ML-DSA-65 computes.
+On OpenSSL the certificate profile cost \res{ossl_ditc_cpu_ratio} times the processor time of an ECDSA chain and the ML-DSA-65 chain \res{ossl_mldsa65_cpu_ratio} times (\stab{tab:openssl}).
+Staples and credentials are refreshed hourly and daily, not per connection.
+Witness load is the dominant cost of the system: a witness receives every operation, and for $10^8$ domains renewing every 60 days and rotating keys yearly we project \res{load_od_1e8_ops} operations per second and \res{load_od_1e8_mbps}\,Mbit/s to each witness (\stab{tab:scale}).
+
+%% ===================================================================
+\section{Discussion}\label{sec:discussion}
+
+\Cref{tab:related} compares DIT with the closest systems.
+Merkle Tree Certificates\cite{draft-mtc} prove inclusion against a commitment distributed in advance, as DIT does, but their trees list certificates issued by CAs, which remain the authorities, and validity ends by expiry; DIT's map holds the current state of each name, so a proof under a fresh anchor shows that the state has not been superseded.
+Key transparency systems such as CONIKS\cite{coniks}, Parakeet\cite{parakeet} and the IETF architecture\cite{draft-keytrans} maintain a verifiable map from identifiers to keys, but the service operator is the authority for each key and an inserted key can be recognised as wrong only by the affected user; in DIT every transition carries evidence that anyone can check, so witnesses refuse unauthorised entries.
+Those systems detect split views by comparison among clients and auditors, or prevent them with a single auditor; DIT requires a quorum on every checkpoint, and our fork experiment shows an equivocating operator halting rather than splitting views.
+They also hide the set of identifiers, which DIT need not, because domain names are public.
+Blockchain naming systems\cite{namecoin,blockstack} also execute every transition by parties other than its submitter, but allocate names independently of the DNS, need minutes to an hour for confirmation\cite{gasper}, require clients to follow the chain's consensus, and lose a name with its key.
+Sovereign Keys\cite{sovereign-keys} anticipated a domain-held key in public timeline servers; DIT adds validation before acceptance, bounded staleness, leases, threshold recovery and post-quantum signatures.
+
+\input{main-blocks/tab-related}
+
+Clients will for a long time meet servers with a CA certificate, a DIT identity or both; \snote{note:deployment} sets out client policies for that period.
+Once a domain is known to be enrolled, a failed DIT check must not be overridden by a valid CA chain, because that combination is what an attacker with a mis-issued certificate presents.
+A log outage longer than the freshness bound would make sites relying only on DIT unreachable, so a deployment needs several independently operated logs.
+
+The principal limitation is the dependence on DNSSEC.
+Only \res{dr_signedpct}\% of the resolvable domains we sampled had a validatable chain, the registry and registrar of a name can enrol it while it has no active identity, and DNSSEC signatures are classical, which exposes new enrolments to a quantum adversary.
+Safety does not depend on the log operator, but liveness does: an operator can refuse to include an operation, including a recovery.
+With offline delegation, a stolen identity key can be used without public trace until the owner notices; logged delegation removes this at \res{load_ld_log_ratio} times the log volume.
+Recoverability is conditional on trustees following their authorisation procedures.
+Witnesses carry every operation, which our projections identify as the main operating cost, and who operates them is an open question.
+Our network is emulated on one machine whose four cores all hosts share, the hierarchy used in the distributed experiment is synthetic although we measured real chains separately, the certificate profile was measured with the staple carried in a certificate extension, and the certificate profile with logged delegation is computed, not measured.
+Our proofs treat one property at a time in the game-based style, without a universally composable treatment\cite{canetti-uc}.
+
+DANE showed that the DNS can replace certification authorities as the source of a server's key, at the price of trusting every momentary answer of the DNS.
+DIT keeps the DNS as the authority for who may first claim a name and lets independent witnesses validate every change after that, which gives domains keys that a brief DNS compromise cannot displace, key changes that reach all clients within a day without online checks, and a recovery path that a thief of the operational key can neither use nor obstruct.
+
+%% ===================================================================
+\section{Methods}\label{sec:methods}
+
+\input{methods-body}
+
+\subsection{Use of AI-assisted tools}\label{sec:ai}
+\todo{Required by Nature Portfolio policy on large language models. To be confirmed or corrected by the author so that it accurately describes how such tools were used. Suggested wording:} An AI assistant (Claude, Anthropic) was used to help draft and revise the text of this article, to write parts of the software and experiment scripts described in it, and to prepare figures. The author directed this work, checked the protocol design, the proofs, the code and every reported result, and takes full responsibility for the content.
+
+%% ===================================================================
+\FloatBarrier
+\section{Data availability}
+All data generated in this study are provided with the software: \texttt{results/} contains the raw output of every experiment (including the real DNSSEC chain proofs), \texttt{results/summary.json} the derived values, and the tables and figures of this article and its Supplementary Information are generated from these files.
+
+\section{Code availability}
+The implementation, tests, experiment scripts, ProVerif models and the sources of this article are available at \url{https://github.com/dit-protocol/poc} (Apache License 2.0); an archived copy will be deposited with a DOI on acceptance \todo{archive DOI}. \texttt{make test} runs the test suite, \texttt{experiments/run\_all.sh} reproduces every measurement, and \texttt{make paper} rebuilds this article from the results.
+
+{\small\sloppy
+\input{main-refs}
+}
+
+\section{Acknowledgements}
+\todo{Acknowledgements and funding, if any.}
+
+\section{Author contributions}
+D.T. conceived the protocol, developed the implementation, carried out the analysis and evaluation, and wrote the manuscript. \todo{If Dayananda reviewed the manuscript as a co-author, add their name, affiliation and contribution here; otherwise acknowledge the review under Acknowledgements once it has taken place.}
+
+\section{Competing interests}
+The author declares no competing interests.
+
+\section{Additional information}
+\textbf{Supplementary information} accompanies this paper: Supplementary Note~1, Supplementary Figs.~1--\ref{S-lastfig} and Supplementary Tables~1--\ref{S-lasttab}.\\
+\textbf{Correspondence} and requests for materials should be addressed to D.T.
+
+\end{document}

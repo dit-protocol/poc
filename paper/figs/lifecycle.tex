@@ -1,0 +1,23 @@
+% Identity life cycle.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=4pt]},
+  s/.style={draw, rounded corners=4pt, minimum width=25mm, minimum height=11mm, align=center, fill=gray!6, font=\small},
+  lab/.style={font=\scriptsize, align=center, inner sep=1.5pt}]
+\node[s] (none) at (0,0) {no identity};
+\node[s, fill=yellow!14] (pend) at (5.0,0) {pending\\[-2pt]\scriptsize not accepted by clients};
+\node[s, fill=green!12, draw=green!40!black, thick] (act) at (10.4,0) {active\\[-2pt]\scriptsize accepted by clients};
+\node[s, fill=red!8] (lap) at (10.4,-3.0) {lapsed\\[-2pt]\scriptsize not accepted};
+
+\draw[->] (none) -- node[lab, above]{\op{genesis}} node[lab, below]{DNS chain $+$\\possession} (pend);
+\draw[->] (pend) -- node[lab, above]{$\Da$ elapses} node[lab, below]{(24 h)} (act);
+\draw[->] (pend.north west) ++(0.5,0) to[out=100, in=80, looseness=1.6] node[lab, above]{\op{genesis} by the current DNS holder\\replaces the pending identity} ([xshift=-0.5cm]pend.north east);
+\draw[->] (act.north west) ++(0.5,0) to[out=100, in=80, looseness=1.6] node[lab, above]{\op{renew} (identity key $+$ DNS chain)\\\op{rotate}, \op{delegate} (identity key)\\\op{recover} ($t$ of $n$ trustees)} ([xshift=-0.5cm]act.north east);
+\draw[->] (act) -- node[lab, right]{$\mathit{notAfter}$ passes\\(not renewed within $L$)} (lap);
+\draw[->] (lap) -| node[lab, below, pos=0.3]{\op{genesis} (DNS chain $+$ possession)} (pend);
+\node[font=\scriptsize\itshape, align=left, anchor=north west, text width=42mm] at (-1.25,-1.4)
+  {A genesis is refused while an identity is active and live: the DNS decides who \emph{first} claims a name, and again only after a lease lapses.};
+\end{tikzpicture}
+\caption{\textbf{Life cycle of the identity bound to a domain.} Every transition is a log entry, validated by $\mathsf{Apply}$ and re-executed by the witnesses; lease expiry is the only change that needs no entry.}
+\label{fig:lifecycle}
+\end{figure}

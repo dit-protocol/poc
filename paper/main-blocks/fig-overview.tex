@@ -1,0 +1,29 @@
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small, >={Stealth[length=4pt]},
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=10mm, minimum width=30mm, inner sep=3pt, fill=#1},
+  box/.default={gray!6},
+  lab/.style={font=\scriptsize, align=center, inner sep=1.5pt}]
+  \node[box=blue!7]   (owner) at (0,0)      {Domain owner\\[-1pt]\scriptsize identity key $\IK$};
+  \node[box=blue!7]   (trust) at (-5.9,0)   {Trustees\\[-1pt]\scriptsize $t$-of-$n$ recovery keys};
+  \node[box]          (dns)   at (5.9,0)    {DNS hierarchy\\[-1pt]\scriptsize DNSSEC-signed};
+  \node[box=orange!10](log)   at (0,-2.9)   {Log operator\\[-1pt]\scriptsize log and map};
+  \node[box=orange!10](wit)   at (5.9,-2.9) {Witnesses $W_1,\dots,W_m$\\[-1pt]\scriptsize re-execute, cosign};
+  \node[box]          (mon)   at (-5.9,-2.9){Monitors\\[-1pt]\scriptsize read the log};
+  \node[box=green!8]  (srv)   at (0,-5.8)   {Server\\[-1pt]\scriptsize epoch key $\EAK$};
+  \node[box=green!8]  (cli)   at (5.9,-5.8) {Client\\[-1pt]\scriptsize witness keys, quorum $q$};
+
+  \draw[->] (owner) -- node[lab, above]{publish commitment} (dns);
+  \draw[->] (trust) -- node[lab, above]{approve recovery} (owner);
+  \draw[->] (owner) -- node[lab, right]{operations} (log);
+  \draw[->] ([yshift=2mm]log.east) -- node[lab, above]{bundle} ([yshift=2mm]wit.west);
+  \draw[->] ([yshift=-2mm]wit.west) -- node[lab, below]{cosignature} ([yshift=-2mm]log.east);
+  \draw[->] (log) -- node[lab, above]{entries} (mon);
+  \draw[->] (log) -- node[lab, right]{anchor, state proof} (srv);
+  \draw[->] (owner.south west) -- ++(-0.8,-0.6) |- node[lab, left, pos=0.3]{epoch\\credential} (srv.west);
+  \draw[<->] (srv) -- node[lab, above]{TLS 1.3} node[lab, below]{staple, signature} (cli);
+  \draw[->, dashed] (dns) -- node[lab, right]{chain proof\\(inside operations)} (wit);
+\end{tikzpicture}
+\caption{\textbf{Participants and flows.} Solid arrows are protocol messages. The dashed arrow indicates that witnesses verify DNSSEC chain proofs carried inside operations; they do not query the DNS. The client contacts only the server.}
+\label{fig:overview}
+\end{figure}

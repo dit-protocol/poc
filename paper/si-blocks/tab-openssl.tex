@@ -1,0 +1,15 @@
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Measurements on OpenSSL~4.1.} Handshake bytes (TCP payload until the client's Finished message; means over 50 handshakes), TCP segments the server needs at a maximum segment size of 1{,}448 bytes, and server processor time per handshake with the server on one core, handling one connection at a time; the last two columns give the corresponding handshakes per second of server processor time and the ratio to the ECDSA chain. The server was not saturated (it was busy \res{ossl_util_min}--\res{ossl_util_max}\% of the time), so these are capacities, not observed rates. The server runs under Python bindings; processor times include interpreter overhead and are comparable only with each other. For the DIT certificate profile the staple is carried in a certificate extension, \res{ditc_carriage_extra} bytes more than the specified certificate-status encoding; the specified size is \res{ossl_ditc_spec_s2c} server bytes. All values measured.}
+\label{tab:openssl}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Configuration} & \textbf{Client (B)} & \textbf{Server (B)} & \textbf{Segments} & \textbf{CPU (ms)} & \textbf{Hs/CPU-s} & \textbf{CPU ratio} \\
+\midrule
+Chain, ECDSA P-256 & \res{ossl_ecdsa_c2s} & \res{ossl_ecdsa_s2c} & \res{ossl_ecdsa_segs} & \res{ossl_ecdsa_srv} & \res{ossl_ecdsa_hs} & 1.00 \\
+Chain, ML-DSA-44 & \res{ossl_mldsa44_c2s} & \res{ossl_mldsa44_s2c} & \res{ossl_mldsa44_segs} & \res{ossl_mldsa44_srv} & \res{ossl_mldsa44_hs} & \res{ossl_mldsa44_cpu_ratio} \\
+Chain, ML-DSA-65 & \res{ossl_mldsa65_c2s} & \res{ossl_mldsa65_s2c} & \res{ossl_mldsa65_segs} & \res{ossl_mldsa65_srv} & \res{ossl_mldsa65_hs} & \res{ossl_mldsa65_cpu_ratio} \\
+DIT certificate profile & \res{ossl_ditc_c2s} & \res{ossl_ditc_s2c} & \res{ossl_ditc_segs} & \res{ossl_ditc_srv} & \res{ossl_ditc_hs} & \res{ossl_ditc_cpu_ratio} \\
+\bottomrule
+\end{tabular}
+\end{table}

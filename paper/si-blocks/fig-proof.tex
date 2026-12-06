@@ -1,0 +1,15 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.62\textwidth, height=4.6cm, xlabel={$\log_2$ of the number of identities in the map}, ylabel={Proof size (bytes)},
+  xmin=8, xmax=31, ymin=0, ymax=1700, grid=major, grid style={gray!20}, legend pos=south east, legend cell align=left, legend style={font=\scriptsize, draw=none, fill=none},
+  tick label style={font=\scriptsize}, label style={font=\small}]
+\addplot[only marks, mark=*, mark size=1.8pt, blue!60!black] table[x=log2n, y=bytes]{generated/proofs.dat};
+\addlegendentry{measured (mean of 2{,}000 proofs)}
+\addplot[domain=8:30, samples=2, dashed, gray!70!black] {\res{proof_fit_icpt}+\res{proof_fit_slope}*x};
+\addlegendentry{fit, extrapolated beyond $2^{23}$}
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{Size of a map proof as the number of enrolled identities grows.}}
+\label{fig:proof}
+\end{figure}

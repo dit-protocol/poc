@@ -1,0 +1,206 @@
+%% Response to the reviewers, keyed to the Scientific Reports version (main.tex,
+%% supplementary.tex). Build after the manuscript: pdflatex response.tex.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{xr-hyper}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+% Figure, table and theorem numbers are taken from the built manuscript and
+% Supplementary Information, so that they cannot drift from the documents.
+\externaldocument[M-]{main}
+\externaldocument[S-]{supplementary}
+\newcommand{\F}[1]{Fig.~\ref{M-#1}}
+\newcommand{\T}[1]{Table~\ref{M-#1}}
+\newcommand{\SF}[1]{Supplementary Fig.~\ref{S-#1}}
+\newcommand{\ST}[1]{Supplementary Table~\ref{S-#1}}
+\input{generated/results}
+\IfFileExists{generated/results-ext.tex}{\input{generated/results-ext}}{}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\newcommand{\comment}[2]{\medskip\noindent\textbf{#1.} \emph{#2}\par}
+\newcommand{\reply}{\noindent\textbf{Response.} }
+\newcommand{\where}[1]{\par\noindent\textbf{Where:} #1\par}
+%% Locations in the revised manuscript
+\newcommand{\M}[1]{Methods, \emph{#1}}
+\newcommand{\R}[1]{Results, \emph{#1}}
+\title{\textbf{Response to the reviewers}\\[4pt]\large
+``DIT: A Decentralized Identity and Trust Protocol for Post-Quantum CA-Free Web Authentication''\\
+Submission c0466b89-184d-4351-afd1-63230759a3b5\\[4pt]
+Revised title: see the manuscript}
+\author{}\date{}
+\begin{document}
+\sloppy
+\maketitle
+\vspace{-2.5em}
+
+We thank the editor and the three reviewers. The reviews identified problems of three kinds: flaws in the protocol (Reviewer~1, points 3 and 4; Reviewer~3, points 3 and 6), claims that the submitted artifact did not support (Reviewer~1, point 5; Reviewer~3, points 2 and 4), and problems of presentation and positioning. We concluded that these could not be repaired by editing the previous text. The manuscript has been rewritten in the structure of a Scientific Reports Article (Introduction, Results, Discussion, Methods, with Supplementary Information), parts of the protocol have been redesigned, and the implementation has been replaced. This letter first summarises what changed and what we withdraw, and then answers every comment.
+
+Because the article's sections are unnumbered, locations are given by section and subsection heading, for example ``\M{Assumptions}''. Line numbers refer to the submitted PDF.
+
+\section*{1. Summary of the revision}
+
+\begin{description}[leftmargin=1.2em,labelindent=0em,itemsep=2pt]
+\item[Three contributions, stated first.] The Introduction now leads with what DIT adds: (i) witnesses that re-execute and validate every identity-state transition, so that a quorum-signed checkpoint certifies the whole state (Theorem~\ref{M-thm:ledger}); (ii) revocation bounded by a freshness parameter of 24 hours, with no third party queried at connection time (Theorem~\ref{M-thm:stale}); and (iii) recovery by a threshold of trustees that a thief holding the identity key cannot block (Theorem~\ref{M-thm:recover}).
+\item[Two dependencies made explicit.] DNSSEC, whose signatures are classical, is consulted at enrolment and at each lease renewal, and DIT is usable only for signed zones; this is stated in the Introduction, in the Discussion and in Corollary~\ref{M-cor:pq}. Every class of result is labelled measured, computed or projected (\T{tab:provenance}).
+\item[No change to TLS.] The custom handshake and cipher suite are gone. DIT runs over TLS~1.3 exactly as standardised, through one of two bindings (\R{Authentication over unmodified TLS 1.3}; \F{fig:bindings}).
+\item[An explicit hierarchy of authorities.] Epoch key, identity key, recovery authority and DNS control, each overriding the one below on a longer time scale (\SF{fig:hierarchy}). This is what resolves the identity-key compromise raised by Reviewer~1.
+\item[Recovery is post-quantum and cannot be cancelled.] FROST is replaced by $t$-of-$n$ independent ML-DSA-65 signatures. There is no cancel operation, and recoveries have their own counter (\M{Operations and the transition function}; \M{Recovery authority and authorisation}; Theorem~\ref{M-thm:recover}).
+\item[No trust on first use.] Client-side pinning is removed. A first-time client has the same guarantee as a returning one.
+\item[Proofs.] Six theorems with complete game-based proofs and explicit bounds, one corollary on post-quantum coverage, and a ProVerif model with a negative control (\R{Security properties}; Methods).
+\item[A new implementation and a new evaluation.] Real ML-DSA-65 and ML-KEM-768, unmodified TLS stacks, and adversarial tests (\ST{tab:tests}). The evaluation now has four parts: the log operator and seven witnesses as separate processes on emulated hosts across round-trip times of 10 to 222\,ms, with packet loss and four fault scenarios including an equivocating log operator (\R{Witnesses on a wide-area network}); DNSSEC chains collected from \res{dr_ok} real signed domains (\R{DNSSEC chains of real domains}); handshake size and server processor time on two unmodified TLS stacks, Go's and OpenSSL~4.1, the latter for the ML-DSA chains and the DIT certificate profile; and time to an authenticated connection over real kernel TCP at 0 to 5\% loss (\F{fig:loss}). \texttt{make test} runs the tests, \texttt{experiments/run\_all.sh} every experiment, and \texttt{make paper} rebuilds the article from the results.
+\end{description}
+
+\subsection*{Claims of the previous version that we withdraw}
+
+Several quantitative claims in the previous version were estimates presented as results, or were not supported by the artifact. We withdraw them and report what the new implementation measures.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Previous claim} & \textbf{Revised manuscript} \\
+\midrule
+Warm-path handshake of about 6\,kB, ``comparable to classical TLS~1.3'' & A repeat visit within an anchor interval is \res{bytes_dit_od_repeat_total} bytes; a domain not seen before is \res{bytes_dit_od_newdomain_total} bytes (measured). Today's hybrid handshake with an ECDSA chain is \res{bytes_tls_hybrid_full_total} bytes. DIT is not comparable in size to classical authentication, and we say so (\R{Cost of post-quantum authentication}; \T{tab:summary}). \\
+\addlinespace
+About 50\% smaller than post-quantum TLS (stated as about 12\,kB) & The 12\,kB baseline had no derivation. A conventional chain with ML-DSA-65 certificates and two SCTs is \res{bytes_pki_mldsa65_full_total} bytes, computed from byte-exact encodings. Measured on OpenSSL, a conventional ML-DSA-65 chain is \res{ossl_mldsa65_total} bytes and the DIT certificate profile \res{ossl_ditc_spec_total} bytes; with logged delegation (computed) \res{bytes_ditc_ld_full_total} bytes (\T{tab:summary}; \ST{tab:openssl}). \\
+\addlinespace
+Latency percentiles from 10{,}000 handshakes on two machines with \texttt{tc netem} and 0.1\% loss & The submitted benchmark did not do this. The revision measures 200 connections per setting between two emulated hosts with their own kernel TCP stacks, at 40 and 150\,ms and 0, 1, 2 and 5\% loss per direction, and reports medians and tail percentiles (\F{fig:loss}; \ST{tab:net40} and \ST{tab:net150}). The hosts are network namespaces on one physical machine, not separate machines, and the Methods and Discussion say so. \\
+\addlinespace
+Log storage of about 10\,GB a year, 75 times less than CT & Projected log growth is \res{dr_load_1e8_tb}\,TB a year for $10^8$ identities, from measured entry sizes with the median DNSSEC chain of real domains (\R{DNSSEC chains of real domains}; \ST{tab:scale}). \\
+\addlinespace
+``Zero renewals'' & Identities have a 90-day lease renewed every 60 days. Renewal involves no CA and is automated, but it is not zero operations. \\
+\addlinespace
+``First post-quantum complete web trust model'' & Withdrawn. The dependence on classical DNSSEC at enrolment and renewal is stated in the Introduction, in the Discussion and in Corollary~\ref{M-cor:pq}. \\
+\addlinespace
+Prototype ``uses actual post-quantum primitives'' & Now true, and checkable: \texttt{make test} and \texttt{experiments/run\_all.sh}. \\
+\addlinespace
+Standardisation through ``IETF DPRIVE and WebPKI working groups'' & Removed; these were not the appropriate venues. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{2. Reviewer 1}
+
+\comment{R1.1}{The main contribution over DANE is the verifiable log of key updates, but this is not stated until the Related Work section; the introduction focuses on failures of the CA infrastructure. The claims should reflect the contributions.}
+\reply We agree. The title, abstract and Introduction now present DIT as DANE's premise plus a verifiable log of identity changes. The Introduction states three limitations of DANE that are independent of deployment and then states the contribution as threefold: witnesses that validate every identity-state transition, revocation bounded by a freshness parameter, and recovery that a thief cannot block. \F{fig:authority} contrasts, for the Web PKI, DANE and DIT, who can cause a client to accept a key for a domain. The first of the three contributions is also the one we test most directly, with separate witness processes on a wide-area network and an equivocating log operator (\R{Witnesses on a wide-area network}). The discussion of CA failures is reduced to one paragraph of motivation, and the last paragraph of the Introduction states what is not claimed. The claims that DIT ``replaces the CA hierarchy entirely'' and is the ``first post-quantum complete web trust model'' are removed.
+\where{Title; Abstract; Introduction; \F{fig:authority}; \T{tab:witnessnet}.}
+
+\comment{R1.2}{The organisation needs improvement. There is no overview of the entities; new participants appear suddenly (witnesses, FROST peers). It is hard to understand the state of every party and which inputs they take in any layer.}
+\reply The first subsection of the Results, \emph{Design of DIT}, introduces all eight participants before anything else is described; \F{fig:overview} shows them and every flow between them, and \ST{tab:entities} lists, for each, the secret keys it holds, the state it keeps, and what it is relied upon for. \F{fig:lifecycle} shows the life cycle of an identity as a state machine, and \SF{fig:structures} and \SF{fig:cycle} show the data structures and one checkpoint interval as a message sequence across all participants. In Methods, \T{tab:ops} gives for each operation its authorisation, precondition and effect, and Algorithms~\ref{M-alg:witness} and~\ref{M-alg:client} give the complete witness and client procedures with their inputs and local state on the first line. The ``six layers'' framing, which mixed data structures and procedures, has been dropped.
+\where{\R{Design of DIT}; \F{fig:overview} and \F{fig:lifecycle}; \SF{fig:hierarchy}--\ref{S-fig:cycle}; \ST{tab:entities}; Methods; \T{tab:ops}.}
+
+\comment{R1.3}{The adversaries in Figure~8 do not correspond to the adversaries listed in Definition~1.}
+\reply The figure has been removed. Definition~\ref{M-def:cap} lists the adversary capabilities and Definition~\ref{M-def:goals} six goals; \T{tab:matrix} has exactly those capabilities as rows and those goals as columns, and each entry cites the theorem that justifies it. There is no second, independently maintained list. \SF{fig:proofmap} shows which assumptions each theorem uses.
+\where{\R{Security properties}; \T{tab:matrix}; \M{Threat model and security goals}; \SF{fig:proofmap}.}
+
+\comment{R1.4}{The modification to the TLS handshake appears unnecessary: the identity verification could be executed in a higher layer outside the TLS exchange, and TLS already possesses PQ ciphersuites. Requiring a modified version of TLS would greatly hinder adoption.}
+\reply We agree and have adopted the suggestion. DIT no longer defines a handshake or a cipher suite. It uses TLS~1.3 as standardised with the hybrid group X25519MLKEM768 (RFC~10024), and binds the domain's epoch key to the connection in one of two ways. In the \emph{exporter profile}, which is the reviewer's proposal, authentication runs directly above TLS: the server signs a value exported from the connection (RFC~8446, Section~7.5). This works with any TLS~1.3 stack; we run it on Go's unmodified \texttt{crypto/tls}. In the \emph{certificate profile}, the epoch credential is an ordinary X.509 certificate issued by the domain's identity key and the handshake is signed with the standard ML-DSA signature scheme; this needs a stack that implements that scheme and no other change. We now run this profile too, on unmodified OpenSSL~4.1, with the client replacing certification-path validation by DIT verification.
+
+We report the cost of the higher-layer approach: it adds one round trip, because the authenticator follows the handshake (\R{Cost of post-quantum authentication}; \F{fig:loss}). The certificate profile does not, and fits within TCP's initial window where ML-DSA chains do not. We prove that the exporter binding authenticates the connection (Lemma~\ref{M-lem:exp}, Theorem~\ref{M-thm:auth}) and check it in ProVerif, including a negative control in which the exported value is omitted and the expected relay attack is found.
+\where{\R{Authentication over unmodified TLS 1.3}; \F{fig:bindings}; \M{Binding to TLS 1.3}; Lemma~\ref{M-lem:exp} and Theorem~\ref{M-thm:auth}; \M{Symbolic verification of the exporter binding}; \T{tab:summary}; \F{fig:loss}.}
+
+\comment{R1.5}{The security model does not consider that an adversary leaking IK (Adversary~7) could break Identity Continuity by logging a new key through normal rotation, or maliciously cancel a FROST rotation.}
+\reply Both attacks worked against the previous design. They are now addressed by design and covered by a theorem and by tests.
+
+\emph{Rotation by a thief.} The recovery authority is written only by a recovery operation, which needs trustee signatures; no operation signed by the identity key can change it. A thief holding the identity key can therefore rotate to its own key, but remains replaceable by the trustees. Theorem~\ref{M-thm:recover}(a) proves that the recovery authority stays intact under identity-key compromise, and Theorem~\ref{M-thm:recover}(c) that after the owner's recovery is logged at time $T$ no client accepts the thief's keys after $T+\Delta_{\mathrm f}$. We do not claim that identity continuity holds under identity-key compromise: \T{tab:matrix}, row A7, marks goals G3 and G5 as partial and states the limit; Remark~\ref{M-rem:exposure} itemises the exposure, including the case in which the thief never touches the log; and \F{fig:timelines}(a) draws it as a timeline.
+
+\emph{Malicious cancellation.} The cancel operation has been removed; a trustee who objects does not sign. A second, subtler form of the same attack remained possible: a thief could submit operations signed with the stolen key to advance the identity's sequence number and thereby invalidate a recovery the trustees had already signed. Recoveries are therefore ordered by their own counter (second design decision in \R{Design of DIT} and \M{Operations and the transition function}). Theorem~\ref{M-thm:recover}(b) states that a signed recovery remains valid whatever identity-key operations intervene, and the test suite plays this attack: the trustees sign a recovery, the thief rotates three times, and the recovery still applies.
+\where{\R{Security properties}; Theorem~\ref{M-thm:recover}; Remark~\ref{M-rem:exposure}; \F{fig:timelines}(a); \T{tab:matrix} (row A7); \ST{tab:tests} (rows A7); test \texttt{TestRecoveryEndToEnd}.}
+
+\comment{R1.6}{The results are hard to verify. Table~1 lists message size estimates without a source. The submitted code is flawed: \texttt{bench\_test.go} does not compile, and Ed25519 is used instead of ML-DSA.}
+\reply The reviewer is correct on each point, and we apologise for having submitted an artifact that did not match the text. The previous implementation and all numbers derived from it are withdrawn.
+
+The new implementation uses ML-DSA-65 (CIRCL), ML-KEM-768 and X25519MLKEM768 (Go standard library), and real DNSSEC signature verification. It compiles with a pinned toolchain and has a test suite that passes. Every number in the article and its Supplementary Information is written by the experiment programs into files of LaTeX macros that the manuscript reads; none is typed, and the raw outputs are in the repository. \T{tab:provenance} lists the source of every class of result. Handshake sizes, processor time and latency are measured on two unmodified TLS stacks: Go's for conventional TLS with an ECDSA chain and for the exporter profile, and OpenSSL~4.1 for chains signed with ML-DSA-44 and ML-DSA-65 and for the DIT certificate profile, since Go's TLS has no ML-DSA signature scheme. Only two classes remain computed or projected: the certificate profile with logged delegation, and the load at $10^7$ to $10^9$ domains. Where a size was both computed and measured, the two agree: for the ML-DSA-44 and ML-DSA-65 chains and the certificate profile they differ by \res{mvc_mldsa44_diff}, \res{mvc_mldsa65_diff} and \res{mvc_ditc_diff} bytes.
+\where{\M{Implementation} (paragraphs ``What is measured and what is computed'', ``TLS measurements'' and ``Consistency of the accounting''); \T{tab:provenance}; \ST{tab:openssl}; Data and Code availability; \texttt{README.md}.}
+
+\comment{R1.7}{The writing style is informal by academic standards, with numerous value judgements, e.g.\ in Related Work. Some sentences are duplicated verbatim.}
+\reply The manuscript has been rewritten in full. The comparison with related work, now in the Discussion, describes each system and states the technical differences, summarised in \T{tab:related}. Evaluative phrases about prior work have been removed. No passage of the previous text has been reused. We also checked the revised text mechanically: no sequence of ten or more words in the Introduction, Results or Discussion recurs in Methods.
+
+\section*{3. Reviewer 2}
+
+We thank the reviewer for the constructive assessment. We must note that two results the review cites with approval, a warm path ``comparable to classical TLS~1.3'' and a reduction of ``roughly 50\%'' against post-quantum TLS, are among those we withdraw (Section~1 of this letter). The measured results are a handshake of \res{ossl_ditc_spec_total} bytes for the DIT certificate profile against \res{ossl_mldsa65_total} bytes for a conventional ML-DSA-65 chain, both on OpenSSL, and several times the size of today's handshake with an ECDSA chain.
+
+\comment{R2.1}{Deepen the related-work comparison: clarify the distinctions between DIT's witness cosigning and the IETF Key Transparency architecture and CONIKS in trust model and equivocation resistance. For blockchain-based identity, extend beyond energy consumption to confirmation latency and governance.}
+\reply The Discussion identifies three differences from key transparency. \emph{Trust model:} in CONIKS and the IETF architecture the service operator is the authority for which key belongs to an account, and an inserted key can be recognised as wrong only by the affected user. In DIT every transition is authorised by evidence anyone can check, so witnesses can refuse an unauthorised entry. \emph{Equivocation:} those systems detect split views through comparison by clients and auditors, or prevent them conditional on one auditor; DIT requires a quorum on every checkpoint and tolerates $f$ faulty witnesses (Theorem~\ref{M-thm:ledger}). We now test this with separate witness processes: when the log operator sent different successor checkpoints to three and four witnesses, neither version reached the quorum and the log halted rather than splitting clients' views (\R{Witnesses on a wide-area network}; \ST{tab:wnfaults}). \emph{Privacy:} key transparency hides identifiers; domain names are public.
+
+For blockchain naming the Discussion compares authority over names, confirmation latency (minutes to an hour, against the next hourly anchor in DIT), client verification cost, recovery, and governance (open validator sets against a small set of named witnesses whose misbehaviour leaves verifiable evidence). We also withdraw the energy argument of the previous version, which does not apply to proof-of-stake chains. \T{tab:related} sets all systems side by side.
+\where{Discussion; \T{tab:related}.}
+
+\comment{R2.2}{The three-phase roadmap is idealised. Discuss trust policies during the transition when CA certificates and DIT identities coexist, root trust migration, conflict handling in hybrid modes, and graceful degradation.}
+\reply The roadmap with year ranges has been replaced by Supplementary Note~1, summarised in the Discussion. \ST{tab:policy} defines four client policies for coexistence (Observe, Sticky, Dual, DIT only) with what each accepts and what it protects against. The note then treats downgrade (what a client must know to resist an attacker who simply does not offer DIT), conflict (the outcome when one of the two validations fails, and why there is no user override), degradation under log outage, unreachable log and wrong client clock, migration of the witness set and the criterion for removing a witness, and the tasks of a server operator. \SF{fig:policy} gives the resulting client decision procedure. We state which components this requires that we have not built (distribution of the enrolled set; multiple logs) and do not predict a timeline.
+\where{Discussion; Supplementary Note~1; \ST{tab:policy}; \SF{fig:policy}.}
+
+\comment{R2.3}{Elaborate on the actual protective effect of the mitigations for the first-visit attack window. Specify concrete forms of out-of-band verification in the recovery path and the corresponding security assumptions.}
+\reply \emph{First visit.} The redesign removes the distinction between first and later visits: clients keep no pins, and every client accepts a state only under a fresh quorum-signed checkpoint (Theorems~\ref{M-thm:ledger} and~\ref{M-thm:stale}). What remains is the enrolment of a name that has no identity by a party with momentary control of its DNS. For this case the revision adds an activation delay of 24 hours during which clients do not accept a new identity and a later DNS-authorised enrolment replaces it. Remark~\ref{M-rem:dns} states the protective effect exactly: the adversary succeeds only if the rightful holder fails to re-enrol within the delay, and for an active identity the adversary must control the DNS continuously for 30 days. \F{fig:timelines}(b) shows the sequence, and the test suite plays it (\ST{tab:tests}).
+
+\emph{Out-of-band verification.} \M{Recovery authority and authorisation} specifies four authorisation procedures for trustees (a dedicated request key, independent call-back, cooling-off with notice, internal trustees), each with the assumption under which it is sound. The security boundary is drawn explicitly: Assumption~\ref{M-ass:auth} is the procedural assumption, and Theorem~\ref{M-thm:recover} is conditional on it.
+\where{\R{Design of DIT}; \R{Security properties}; \F{fig:timelines}(b); Remark~\ref{M-rem:dns}; \M{Recovery authority and authorisation}; Assumption~\ref{M-ass:auth}; \ST{tab:tests}.}
+
+\comment{R2.4}{The prototype uses JSON; include expected performance under production-grade binary encoding.}
+\reply The implementation now uses a canonical binary encoding, and all figures are for it. Methods reports the comparison: the same authenticator is \res{enc_bin_bytes} bytes in binary and \res{enc_json_bytes} bytes in JSON (\res{enc_json_overhead}\% more), with decoding times of \res{enc_bin_dec_us} and \res{enc_json_dec_us} microseconds.
+\where{\M{Implementation}, paragraph ``Encoding''.}
+
+\comment{R2.5}{Spell out all abbreviations on first occurrence.}
+\reply Done throughout, including in the abstract.
+
+\section*{4. Reviewer 3}
+
+\comment{R3.1}{The abstract states seven security theorems; the Security Analysis presents Theorems~1--8.}
+\reply The revised manuscript has six theorems and one corollary, and the abstract and Introduction say six. Post-quantum coverage, which the reviewer rightly identifies as a statement about the other theorems, is Corollary~\ref{M-cor:pq}.
+\where{Abstract; Introduction; \R{Security properties}; Methods.}
+
+\comment{R3.2}{The public repository does not reproduce the implementation and methodology described. The benchmark uses \texttt{net.Pipe} with zero latency and describes X25519 as an ML-KEM placeholder.}
+\reply Correct, and withdrawn; see our response to R1.6. The new implementation uses the standard library's X25519MLKEM768, and the evaluation no longer runs in one process or over a zero-latency pipe:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item \emph{Separate witnesses.} The log operator, seven witnesses and a load driver run as separate processes, each on its own emulated host with its own TCP/IP stack, at round-trip times of about 10 to 222\,ms from the log, exchanging bundles over HTTP. With 100 operations per checkpoint the quorum was reached after \res{wn_100_0_q50}\,ms at the median; we report batches of 10 to 1{,}000 operations, loss of up to 5\% on every witness link, and four fault scenarios: two witnesses down, three down (no checkpoint anchored, as the quorum requires), a crashed witness restarting from saved state, and an equivocating log operator (\T{tab:witnessnet}; \ST{tab:wnper} and \ST{tab:wnfaults}).
+\item \emph{Real DNSSEC.} We collected DNSSEC chains from the root trust anchor for \res{dr_domains} domains of the Tranco list and verified \res{dr_ok} of them with the witnesses' verifier. The median real chain proof is \res{dr_proofp50} bytes, larger than our synthetic hierarchy's, and we use it in the projection of log growth (\R{DNSSEC chains of real domains}; \SF{fig:dnscdf}).
+\item \emph{Loss.} Latency is now measured over the unmodified kernel TCP of two emulated hosts, at 40 and 150\,ms and at 0, 1, 2 and 5\% loss per direction, so retransmission timeouts and the initial congestion window act as on a real network (\F{fig:loss}; \ST{tab:net40} and \ST{tab:net150}).
+\end{itemize}
+The kernel of our machine lacks \texttt{tc netem}, so we wrote a packet-level emulator that forwards IP packets between network namespaces with the configured delay, loss and rate; Methods describes it and its calibration. All hosts still share one physical machine and its four cores. This affects processing time, not the number of round trips, and the Discussion lists it as a limitation together with the synthetic hierarchy used inside the distributed runs.
+\where{\M{Implementation} (paragraphs ``Emulated network'', ``Distributed witness experiment'', ``TLS measurements'' and ``Real DNSSEC chains''); \R{Witnesses on a wide-area network}; \R{DNSSEC chains of real domains}; \R{Cost of post-quantum authentication}; Discussion; \texttt{experiments/} in the repository.}
+
+\comment{R3.3}{Clarify the precise security theorem supporting the concatenation of the two shared secrets as input to the TLS~1.3 key schedule. Concatenation is not a generic IND-CCA-preserving combiner (NIST SP~800-227). State whether the claim relies on the dual-PRF argument of RFC~9954, and verify that DIT satisfies its assumptions.}
+\reply The revision answers this in three parts, in \M{Assumptions} under the heading ``On Assumption~\ref{M-ass:kdf}(b) and the hybrid key agreement'', and summarises the answer in \R{Security properties}.
+
+(i) \emph{Yes, the claim relies on the dual-PRF argument of RFC~9954}, which cites the combiner of Bindel et al. Since DIT now uses TLS~1.3 and X25519MLKEM768 unmodified, it uses exactly the construction that argument is about.
+
+(ii) \emph{The conditions are met.} RFC~9954 requires fixed-length shared secrets and a dual-PRF extractor. Both secrets are 32 bytes. We state the dual-PRF requirement as Assumption~\ref{M-ass:kdf}(b) in the precise form our proof uses: HMAC with the public salt of the key schedule is pseudorandom when keyed through the ML-KEM half of its message input, with the X25519 half known to the adversary. We cite Backendal et al.\ (CRYPTO~2023) on when HMAC has this property, and state plainly that it is an assumption and does not follow from ordinary PRF security.
+
+(iii) \emph{On SP~800-227.} We do not claim that the hybrid is an IND-CCA key-encapsulation mechanism in isolation. Theorem~\ref{M-thm:secrecy} is a statement about the key exchange: every traffic secret is derived from the handshake secret together with the transcript hash, which contains both key shares and the ciphertext, the binding that SP~800-227 recommends, and secrecy is claimed only for sessions whose transcript matches an honest peer's. The proof uses IND-CCA security of ML-KEM alone (Game~3), then Assumption~\ref{M-ass:kdf}(b) (Game~4), and makes no assumption on X25519.
+\where{\M{Assumptions}; Assumption~\ref{M-ass:kdf}; Theorem~\ref{M-thm:secrecy} and \M{Proof of session-key secrecy}, Games~3--4.}
+
+\comment{R3.4}{The paper measures handshake size but not computational cost. Server-side CPU cost per handshake and throughput on a single core are essential.}
+\reply Added, on both TLS stacks. On Go with the server restricted to one core, a DIT exporter handshake costs \res{tp_dit_od_newdomain_srv}\,ms of server processor time (\res{tp_dit_od_newdomain_hs} handshakes per second) against \res{tp_tls_hybrid_full_srv}\,ms (\res{tp_tls_hybrid_full_hs}) for a hybrid handshake with an ECDSA chain; the difference is the one ML-DSA-65 signature per handshake, which any ML-DSA-authenticated server pays. On OpenSSL~4.1 the DIT certificate profile costs \res{ossl_ditc_cpu_ratio} times and an ML-DSA-65 chain \res{ossl_mldsa65_cpu_ratio} times the processor time of an ECDSA chain (\T{tab:summary}; \ST{tab:cpu} and \ST{tab:openssl}). \ST{tab:prim} gives the cost of every primitive, including ML-DSA-65 against ECDSA and SHA-384 against SHA3-384, and \ST{tab:ops-cost} and \T{tab:witnessnet} the cost to witnesses of each operation, the latter measured in separate witness processes.
+
+On the choice of hash, which the reviewer mentions: the revision uses SHA-384 instead of SHA3-384 throughout, because it is the hash of the required TLS cipher suite and is faster on the test platform (\ST{tab:prim}).
+\where{\R{Cost of post-quantum authentication}; \T{tab:summary}; \ST{tab:cpu}, \ST{tab:openssl}, \ST{tab:prim} and \ST{tab:ops-cost}.}
+
+\comment{R3.5}{Some proofs are sketches; Theorem~2 (Session Confidentiality) is a template reference. A full game-based proof with explicit bounds is required. The absence of UC proofs should be stated as a limitation, not promised for an extended version.}
+\reply All six proofs are now complete and are part of the article's Methods, not of supplementary material. Session confidentiality with forward secrecy is Theorem~\ref{M-thm:secrecy}, proved by a sequence of seven games (matching session, guess, ML-KEM, extractor, and three applications of the PRF assumption), each with its reduction described, and with the bound stated in the theorem. Theorems~\ref{M-thm:ledger}, \ref{M-thm:auth}, \ref{M-thm:continuity} and~\ref{M-thm:recover} likewise state their bounds. Lemmas~\ref{M-lem:map} and~\ref{M-lem:exp}, on the sparse Merkle map and on the exporter, are proved in full, since the other proofs rest on them.
+
+The absence of a universal-composability treatment is stated as a limitation in \M{Scope of the analysis} and in the Discussion. No extended version is promised.
+\where{Methods, from \emph{Threat model and security goals} to \emph{Scope of the analysis}; Discussion.}
+
+\comment{R3.6}{FROST unforgeability is not by itself an authorisation proof: it does not establish that honest participants contribute shares only to legitimately authorised requests.}
+\reply We agree, and the revision separates the two layers explicitly. FROST itself has been replaced by $t$-of-$n$ independent ML-DSA-65 signatures, which also removes the classical-only caveat of the recovery path, but the reviewer's point applies to any signature scheme and is addressed as such. The cryptographic layer, in Theorem~\ref{M-thm:recover} and the recovery case of Theorem~\ref{M-thm:continuity}, establishes that an accepted recovery carries the signature of at least one honest trustee on exactly that operation. The procedural layer is Assumption~\ref{M-ass:auth}: an honest trustee signs only a recovery the owner requested. \M{Recovery authority and authorisation} opens with the sentence ``A signature scheme can guarantee that $t$ trustees signed. It cannot guarantee that they should have,'' and specifies the authorisation procedures and their assumptions. The Results restate the distinction, and the Discussion lists failure of these procedures as a limitation that cryptography does not remove.
+\where{\M{Recovery authority and authorisation}; Assumption~\ref{M-ass:auth}; Theorems~\ref{M-thm:continuity} and~\ref{M-thm:recover}; \R{Security properties}; Discussion.}
+
+\comment{R3.7}{The manuscript contains multiple broken references.}
+\reply The revised manuscript and its Supplementary Information build with no undefined cross-reference or citation. The bibliography was rebuilt and each standards reference checked against the RFC Editor or the IETF datatracker. This uncovered errors in the previous list that we have corrected: the authors of RFC~9345, RFC~9591 and RFC~9881 were wrong; RFC~6844 was cited although it is obsoleted by RFC~8659; the DigiNotar report was mis-attributed; and the hybrid key-agreement draft has since been published as RFC~10024. RFC~9954 and NIST SP~800-227, which the reviewer cites, are now referenced.
+
+\section*{5. Other changes}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item The manuscript follows the Scientific Reports Article structure. The main text gives the design, the security results and the measurements; Methods holds the complete protocol specification, the threat model, all proofs, and the implementation and measurement procedure; supporting figures and tables, and the deployment discussion, are in the Supplementary Information.
+\item Identity keys are no longer permanent. Identities carry a lease of at most 90 days that must be renewed with fresh DNSSEC evidence; this bounds the damage from compromise of the recovery authority and lets a name that has changed hands be enrolled afresh.
+\item An optional \emph{logged delegation} mode lists epoch keys in the log. It makes every use of the identity key publicly visible and reduces the handshake to one signature and one public key, at a quantified cost in log volume (\M{Offline and logged delegation}; \ST{tab:scale}).
+\item BLAKE3 is no longer used anywhere.
+\item All figures have been redrawn as vector graphics; the charts are generated from the measurements, and \SF{fig:composition} breaks the handshake bytes down into signatures, public keys, proofs and state.
+\item The Discussion states the limitations, among others that the log operator can delay operations, that the exporter profile leaks cache state unless the client sends an empty hint, that the network is emulated on one physical machine, that the hierarchy inside the distributed runs is synthetic, that the certificate profile was measured with its staple carried in a certificate extension (\res{ditc_carriage_extra} bytes more than specified, subtracted in size comparisons), and that the certificate profile with logged delegation is computed.
+\item The use of AI-assisted tools is declared in Methods, as Nature Portfolio policy requires.
+\end{itemize}
+
+\end{document}

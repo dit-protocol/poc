@@ -1,0 +1,47 @@
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\caption{\textbf{Sizes of DIT objects (bytes).}}\label{tab:objects}
+\begin{tabular}{@{}lr@{}}
+\toprule
+ML-DSA-65 public key / signature & \res{size_pk} / \res{size_sig} \\
+State (offline / logged delegation) & \res{size_state} / \res{size_state_ld} \\
+Map proof, $2^{20}$ identities (mean / max) & \res{proof_20_bytes} / \res{proof_20_max} \\
+Epoch credential (binary / X.509) & \res{size_cred} / \res{size_x_epoch} \\
+Checkpoint & \res{size_checkpoint} \\
+Anchor (5 cosignatures) & \res{size_anchor} \\
+Client hint & \res{size_hint} \\
+DNSSEC chain proof & \res{size_dnsproof} \\
+\midrule
+Log entry: \op{genesis} & \res{op_genesis_bytes} \\
+Log entry: \op{renew} & \res{op_renew_bytes} \\
+Log entry: \op{rotate} & \res{op_rotate_bytes} \\
+Log entry: \op{delegate} & \res{op_delegate_bytes} \\
+Log entry: \op{recover} (3 of 5) & \res{op_recover_bytes} \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\caption{\textbf{Primitive costs (\textmu s per operation, one core).}}\label{tab:prim}
+\begin{tabular}{@{}lr@{}}
+\toprule
+ML-DSA-65 key generation & \res{us_mldsa65_keygen} \\
+ML-DSA-65 sign / verify & \res{us_mldsa65_sign} / \res{us_mldsa65_verify} \\
+ECDSA P-256 sign / verify & \res{us_ecdsa_p256_sign} / \res{us_ecdsa_p256_verify} \\
+Ed25519 sign / verify & \res{us_ed25519_sign} / \res{us_ed25519_verify} \\
+ML-KEM-768 key generation & \res{us_mlkem768_keygen} \\
+ML-KEM-768 encaps / decaps & \res{us_mlkem768_encaps} / \res{us_mlkem768_decaps} \\
+X25519 keygen / agreement & \res{us_x25519_keygen} / \res{us_x25519_ecdh} \\
+SHA-256/SHA-384/SHA3-384, 1 kB & \res{us_sha256_1k} / \res{us_sha384_1k} / \res{us_sha3_384_1k} \\
+SHA-384 / SHA3-384, tree node & \res{us_sha384_node} / \res{us_sha3_384_node} \\
+\midrule
+Map proof verification ($2^{20}$) & \res{proof_20_verify} \\
+Anchor verification (5 signatures) & \res{verify_anchor_us} \\
+Epoch credential verification & \res{verify_cred_us} \\
+DNSSEC chain verification & \res{verify_dns_us} \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}

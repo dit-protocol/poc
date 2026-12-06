@@ -1,0 +1,7 @@
+w1 http://10.77.0.2:8080 results/witnessnet/per100_loss0.05/w1.key.pub
+w2 http://10.77.0.3:8080 results/witnessnet/per100_loss0.05/w2.key.pub
+w3 http://10.77.0.4:8080 results/witnessnet/per100_loss0.05/w3.key.pub
+w4 http://10.77.0.5:8080 results/witnessnet/per100_loss0.05/w4.key.pub
+w5 http://10.77.0.6:8080 results/witnessnet/per100_loss0.05/w5.key.pub
+w6 http://10.77.0.7:8080 results/witnessnet/per100_loss0.05/w6.key.pub
+w7 http://10.77.0.8:8080 results/witnessnet/per100_loss0.05/w7.key.pub

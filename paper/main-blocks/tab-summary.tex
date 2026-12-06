@@ -1,0 +1,27 @@
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Cost of server authentication for a domain the client has not seen before.} Handshake size (TCP payload, both directions), server processor time per handshake on one core, and time from the first TCP segment to an authenticated connection (median at 40\,ms round-trip time without loss; 95th percentile at 150\,ms with 5\% loss). All rows use hybrid key agreement (X25519MLKEM768). Processor times are comparable only within a stack (the OpenSSL server runs under Python). * computed (Methods). Full data in Supplementary Tables~\ref{S-tab:bytes}, \ref{S-tab:cpu}, \ref{S-tab:openssl}, \ref{S-tab:net40} and~\ref{S-tab:net150}.}
+\label{tab:summary}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xlrrrr@{}}
+\toprule
+\textbf{Configuration} & \textbf{Stack} & \textbf{Bytes} & \textbf{CPU (ms)} & \textbf{40\,ms (ms)} & \textbf{150\,ms, 5\% (ms)} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Conventional chain: leaf with two CT proofs, one intermediate}} \\
+ECDSA P-256 & Go & \res{bytes_tls_hybrid_full_total} & \res{tp_tls_hybrid_full_srv} & \res{net_40_0_tls_hybrid_full_p50} & \res{net_150_5_tls_hybrid_full_p95} \\
+ECDSA P-256 & OpenSSL & \res{ossl_ecdsa_total} & \res{ossl_ecdsa_srv} & \res{net_40_0_ossl_ecdsa_p50} & \res{net_150_5_ossl_ecdsa_p95} \\
+ML-DSA-44 & OpenSSL & \res{ossl_mldsa44_total} & \res{ossl_mldsa44_srv} & \res{net_40_0_ossl_mldsa44_p50} & \res{net_150_5_ossl_mldsa44_p95} \\
+ML-DSA-65 & OpenSSL & \res{ossl_mldsa65_total} & \res{ossl_mldsa65_srv} & \res{net_40_0_ossl_mldsa65_p50} & \res{net_150_5_ossl_mldsa65_p95} \\
+\addlinespace
+\multicolumn{6}{@{}l}{\emph{DIT (ML-DSA-65)}} \\
+Certificate profile, offline delegation & OpenSSL & \res{ossl_ditc_spec_total} & \res{ossl_ditc_srv} & \res{net_40_0_ossl_ditc_p50} & \res{net_150_5_ossl_ditc_p95} \\
+Certificate profile, logged delegation* & --- & \res{bytes_ditc_ld_full_total} & --- & --- & --- \\
+Exporter profile, offline delegation & Go & \res{bytes_dit_od_newdomain_total} & \res{tp_dit_od_newdomain_srv} & \res{net_40_0_dit_od_newdomain_p50} & \res{net_150_5_dit_od_newdomain_p95} \\
+Exporter profile, logged delegation & Go & \res{bytes_dit_ld_newdomain_total} & \res{tp_dit_ld_newdomain_srv} & --- & --- \\
+Exporter profile, known domain & Go & \res{bytes_dit_od_repeat_total} & \res{tp_dit_od_repeat_srv} & \res{net_40_0_dit_od_repeat_p50} & \res{net_150_5_dit_od_repeat_p95} \\
+\addlinespace
+\multicolumn{6}{@{}l}{\emph{Session resumption}} \\
+Conventional TLS 1.3 & Go & \res{bytes_tls_hybrid_resumed_total} & \res{tp_tls_hybrid_resumed_srv} & \res{net_40_0_tls_hybrid_resumed_p50} & \res{net_150_5_tls_hybrid_resumed_p95} \\
+DIT & Go & \res{bytes_dit_od_resumed_total} & \res{tp_dit_od_resumed_srv} & \res{net_40_0_dit_od_resumed_p50} & \res{net_150_5_dit_od_resumed_p95} \\
+\bottomrule
+\end{tabularx}
+\end{table}

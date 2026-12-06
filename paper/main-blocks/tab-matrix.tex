@@ -1,0 +1,21 @@
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Security goals under each adversary capability, in addition to A1.} \yes: the goal holds. \partly: it holds with the stated limit. \no: not provided. Every entry is justified by the theorem cited in \cref{def:goals} or by the remark indicated.}
+\label{tab:matrix}
+\begin{tabularx}{\textwidth}{@{}l*{6}{c}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Capability} & \textbf{G1} & \textbf{G2} & \textbf{G3} & \textbf{G4} & \textbf{G5} & \textbf{G6} & \textbf{Limit for \partly} \\
+\midrule
+A2 log operator          & \yes & \yes & \yes & \yes & \yes & \partly & can delay inclusion of a recovery (\secref{sec:discussion}) \\
+A3 at most $f$ witnesses & \yes & \yes & \yes & \yes & \yes & \yes & \\
+A4 more than $f$ witnesses & \no & \no & \no  & \yes & \no  & \no  & G4 for sessions with an honest peer \\
+A5 DNS during $J$        & \yes & \yes & \yes & \yes & \partly & \yes & only names with no active, live identity at a time in $J$ \\
+A6 epoch key             & \yes & \yes & \partly & \yes & \yes & \yes & impersonation until the key's validity ends (at most 48 h; 8 d logged) \\
+A7 identity key          & \yes & \yes & \partly & \yes & \partly & \yes & impersonation, and rotation of $\IK$, until recovery plus $\Df+\varepsilon$; $\RA$ unaffected \\
+A8 fewer than $t$ trustees & \yes & \yes & \yes & \yes & \yes & \yes & \\
+A9 at least $t$ trustees & \yes & \yes & \partly & \yes & \partly & \no & until the lease lapses (at most $L$), if the owner keeps the DNS \\
+A10 later disclosure     & \yes & \yes & \yes & \yes & \yes & \yes & affects only sessions started afterwards \\
+Quantum computation      & \yes & \yes & \yes & \yes & \partly & \yes & as A5 with $J$ all times (\cref{cor:pq}) \\
+\bottomrule
+\end{tabularx}
+\end{table}

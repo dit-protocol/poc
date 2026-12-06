@@ -1,0 +1,11 @@
+{"seed": 7, "hosts": [
+{"name":"dh1","ip":"10.77.0.1","delay_ms":1,"rate_mbps":1000},
+{"name":"dh2","ip":"10.77.0.2","delay_ms":4,"loss":0.05,"rate_mbps":100},
+{"name":"dh3","ip":"10.77.0.3","delay_ms":12,"loss":0.05,"rate_mbps":100},
+{"name":"dh4","ip":"10.77.0.4","delay_ms":20,"loss":0.05,"rate_mbps":100},
+{"name":"dh5","ip":"10.77.0.5","delay_ms":37,"loss":0.05,"rate_mbps":100},
+{"name":"dh6","ip":"10.77.0.6","delay_ms":55,"loss":0.05,"rate_mbps":100},
+{"name":"dh7","ip":"10.77.0.7","delay_ms":75,"loss":0.05,"rate_mbps":100},
+{"name":"dh8","ip":"10.77.0.8","delay_ms":110,"loss":0.05,"rate_mbps":100},
+{"name":"dh9","ip":"10.77.0.9","delay_ms":1,"rate_mbps":1000}
+]}

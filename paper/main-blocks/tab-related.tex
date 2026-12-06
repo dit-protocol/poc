@@ -1,0 +1,24 @@
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{\textbf{Comparison with related systems.} ``Detection'' means that misbehaviour is found after the fact by parties that compare or inspect records; ``prevention'' means a client does not accept the record in the first place.}
+\label{tab:related}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.0cm}@{}}
+\toprule
+\textbf{System} & \textbf{Binds name to key} & \textbf{Split view} & \textbf{Invalid entry} & \textbf{Key change effective} & \textbf{Lost key} & \textbf{Governance} \\
+\midrule
+Web PKI with CT\cite{rfc6962} & any trusted CA & detection: SCTs promise inclusion; auditors compare tree heads & detection: domain owners monitor logs & at issuance; old key valid until expiry & re-issue & browser root programmes \\
+\addlinespace
+Merkle Tree Certificates\cite{draft-mtc} & CA & cosigned tree heads distributed to clients & detection: monitors & at the next distributed tree head & re-issue & browser root programmes \\
+\addlinespace
+DANE\cite{rfc6698} & DNS zone & none & none & DNS time-to-live & edit the zone & DNS hierarchy \\
+\addlinespace
+CONIKS\cite{coniks} & service provider & detection: clients and auditors compare signed roots & detection: each user monitors own entry & provider's epoch & provider's policy & each provider \\
+\addlinespace
+IETF Key Transparency\cite{draft-keytrans} & service operator & detection by users, or a third-party auditor, depending on deployment mode & detection: owner and contact monitoring & operator's policy & operator's policy & each operator \\
+\addlinespace
+Blockchain naming\cite{namecoin,blockstack} & first registrant on chain & prevention: chain consensus & prevention: validators execute every transaction & after confirmation: minutes to about an hour & name is lost & open validator set; fees \\
+\addlinespace
+\textbf{DIT} & DNS at enrolment and renewal; then the owner's keys & prevention: quorum of witnesses before a client accepts & prevention: witnesses re-execute every operation & next anchor (1 h); binds all clients within $\Df$ & $t$-of-$n$ trustees; DNS after lapse & named witnesses chosen by client vendors \\
+\bottomrule
+\end{tabularx}
+\end{table}

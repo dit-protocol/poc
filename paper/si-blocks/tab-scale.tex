@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Projected steady-state load of the log and the witnesses.} Projected steady-state load, derived from \stab{tab:ops-cost} for a stated mix: each identity renews every 60 days and rotates its identity key once a year; with logged delegation it also delegates once a week. These are projections from measured per-operation costs, and not measurements at these populations.}
+\label{tab:scale}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Delegation} & \textbf{Identities} & \textbf{Operations/s} & \textbf{Log growth} & \textbf{Witness bandwidth} & \textbf{Witness cores} \\
+\midrule
+Offline & $10^7$ & \res{load_od_1e7_ops} & \res{load_od_1e7_tb} TB/yr & \res{load_od_1e7_mbps} Mbit/s & \res{load_od_1e7_cores} \\
+Offline & $10^8$ & \res{load_od_1e8_ops} & \res{load_od_1e8_tb} TB/yr & \res{load_od_1e8_mbps} Mbit/s & \res{load_od_1e8_cores} \\
+Offline & $10^9$ & \res{load_od_1e9_ops} & \res{load_od_1e9_tb} TB/yr & \res{load_od_1e9_mbps} Mbit/s & \res{load_od_1e9_cores} \\
+Logged & $10^7$ & \res{load_ld_1e7_ops} & \res{load_ld_1e7_tb} TB/yr & \res{load_ld_1e7_mbps} Mbit/s & \res{load_ld_1e7_cores} \\
+Logged & $10^8$ & \res{load_ld_1e8_ops} & \res{load_ld_1e8_tb} TB/yr & \res{load_ld_1e8_mbps} Mbit/s & \res{load_ld_1e8_cores} \\
+Logged & $10^9$ & \res{load_ld_1e9_ops} & \res{load_ld_1e9_tb} TB/yr & \res{load_ld_1e9_mbps} Mbit/s & \res{load_ld_1e9_cores} \\
+\bottomrule
+\end{tabular}
+\end{table}

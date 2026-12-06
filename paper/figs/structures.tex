@@ -1,0 +1,49 @@
+% Log, map, checkpoint and anchor.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=3.5pt]},
+  h/.style={draw, circle, minimum size=5.5mm, inner sep=0pt, fill=gray!6},
+  hp/.style={h, fill=blue!18, draw=blue!60!black, thick},
+  hs/.style={h, fill=orange!22, draw=orange!70!black},
+  he/.style={h, dashed, fill=white},
+  lf/.style={draw, rounded corners=1pt, minimum height=5mm, minimum width=6mm, inner sep=2pt, fill=gray!6},
+  ttl/.style={align=right, anchor=east},
+  txt/.style={font=\scriptsize, align=left, anchor=north west}]
+%% Checkpoint and anchor
+\node[draw, rounded corners=2pt, fill=orange!8, minimum width=84mm, minimum height=8mm] (cp) at (4.75,0.8)
+  {checkpoint $C=(\mathit{origin},\ n,\ \mathit{size},\ r_{\mathrm L},\ r_{\mathrm M},\ T)$};
+\node[draw, rounded corners=2pt, fill=green!10, align=center, minimum height=8mm, right=5mm of cp] (cos) {$q$ witness\\cosignatures};
+\draw[thick] (cp.east) -- node[above, font=\scriptsize\bfseries, yshift=4mm]{anchor} (cos.west);
+
+%% Log tree
+\node[h] (rl) at (2.0,-0.9) {$r_{\mathrm L}$};
+\node[h] (a) at (1.0,-1.7) {}; \node[h] (b) at (3.0,-1.7) {};
+\foreach \x/\n in {0.5/1,1.5/2,2.5/3,3.5/4} { \node[lf] (o\n) at (\x,-2.6) {$o_{\n}$}; }
+\draw (rl) -- (a); \draw (rl) -- (b);
+\draw (a) -- (o1); \draw (a) -- (o2); \draw (b) -- (o3); \draw (b) -- (o4);
+\node[ttl, left=4mm of rl] {\small\bfseries Log\\all operations, in order};
+\draw[->, gray] (cp.south -| rl) -- (rl);
+\node[txt, text width=46mm] at (-0.2,-3.15) {RFC 9162 Merkle tree with SHA-384. Read by monitors and auditors; a witness keeps only its frontier ($O(\log\mathit{size})$ hashes).};
+
+%% Map tree
+\node[hp] (m0) at (8.2,-0.9) {$r_{\mathrm M}$};
+\node[hp] (m1) at (7.2,-1.7) {}; \node[hs] (s1) at (9.2,-1.7) {};
+\node[hs] (s2) at (6.4,-2.5) {}; \node[hp] (m2) at (8.0,-2.5) {};
+\node[hp, rectangle, rounded corners=1pt, minimum size=0pt, inner sep=2.5pt] (lfd) at (7.2,-3.4) {$\Hash(d)\mapsto\Hash(\st_d)$};
+\node[he] (s3) at (8.9,-3.4) {$\varnothing$};
+\draw[blue!60!black, thick] (m0) -- (m1); \draw (m0) -- (s1);
+\draw (m1) -- (s2); \draw[blue!60!black, thick] (m1) -- (m2);
+\draw[blue!60!black, thick] (m2) -- (lfd); \draw (m2) -- (s3);
+\foreach \n in {s1,s2} { \draw[gray, dotted] (\n) -- ++(-0.3,-0.45); \draw[gray, dotted] (\n) -- ++(0.3,-0.45); }
+\node[ttl, left=4mm of m0] {\small\bfseries Map\\current state of each domain};
+\draw[->, gray] (cp.south -| m0) -- (m0);
+\node[txt, text width=55mm] at (5.6,-3.95) {Sparse Merkle tree keyed by $\Hash(d)$; a lone entry sits at the shallowest free position, so a proof has $\approx\log_2 N$ siblings. The same proof lets a witness compute the new root after an update.};
+
+%% Legend
+\node[hs, minimum size=3mm] (lg1) at (10.15,-1.5) {}; \node[anchor=west] at (lg1.east) {sibling, sent in the proof $\pi$};
+\node[hp, minimum size=3mm] (lg2) at (10.15,-2.0) {}; \node[anchor=west] at (lg2.east) {recomputed by the verifier};
+\node[he, minimum size=3mm] (lg3) at (10.15,-2.5) {}; \node[anchor=west] at (lg3.east) {empty subtree};
+\end{tikzpicture}
+\caption{\textbf{The two authenticated structures and the checkpoint that commits to both.} A client holding an anchor checks the state of $d$ with the map proof $\pi$ alone (highlighted path) and never needs the log. Shown with depth~3; the real key space has 256 levels, almost all collapsed.}
+\label{fig:structures}
+\end{figure}

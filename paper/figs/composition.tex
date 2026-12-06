@@ -1,0 +1,20 @@
+% Where the authentication bytes go.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar stacked, width=0.78\textwidth, height=5.2cm, bar width=8pt,
+  xlabel={Authentication data (kB)}, xmin=0, xmax=23,
+  ytick=data, yticklabels from table={generated/composition.dat}{label}, y dir=reverse,
+  tick label style={font=\scriptsize}, label style={font=\small}, xmajorgrids, grid style={gray!20},
+  legend style={font=\scriptsize, draw=none, at={(0.5,-0.3)}, anchor=north, legend columns=5, column sep=6pt}, legend cell align=left,
+  enlarge y limits=0.13]
+\addplot[fill=blue!55, draw=blue!70!black] table[x=sig, y expr=\coordindex]{generated/composition.dat}; \addlegendentry{signatures}
+\addplot[fill=blue!22, draw=blue!50!black] table[x=pk, y expr=\coordindex]{generated/composition.dat}; \addlegendentry{public keys}
+\addplot[fill=orange!60, draw=orange!70!black] table[x=proof, y expr=\coordindex]{generated/composition.dat}; \addlegendentry{map proof}
+\addplot[fill=green!45, draw=green!40!black] table[x=state, y expr=\coordindex]{generated/composition.dat}; \addlegendentry{state}
+\addplot[fill=gray!35, draw=gray!60!black] table[x=other, y expr=\coordindex]{generated/composition.dat}; \addlegendentry{encoding, X.509 and SCT fields}
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{Where the authentication bytes go.} Composition of the authentication data for a domain the client has not seen before: the content of the Certificate and CertificateVerify messages, or of the DIT authenticator (without anchor).. Signatures dominate every configuration. A conventional chain carries five (leaf, intermediate, two SCTs, handshake), DIT two with offline delegation and one with logged delegation; the map proof that replaces the others is under 1\,kB. Rows marked * are computed from byte-exact encodings; the last row is measured.}
+\label{fig:composition}
+\end{figure}

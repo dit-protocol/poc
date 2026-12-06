@@ -1,0 +1,17 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar stacked, width=0.74\textwidth, height=6.4cm, bar width=7pt,
+  xlabel={Handshake size (kB of TCP payload)}, xmin=0, xmax=26,
+  ytick=data, yticklabels from table={generated/bytes.dat}{label}, y dir=reverse,
+  tick label style={font=\scriptsize}, label style={font=\small}, xmajorgrids, grid style={gray!20},
+  legend style={font=\scriptsize, draw=none, at={(0.98,0.05)}, anchor=south east}, legend cell align=left, enlarge y limits=0.07]
+\addplot[fill=gray!55, draw=gray!70!black] table[x=c2s, y expr=\coordindex]{generated/bytes.dat};
+\addlegendentry{client to server}
+\addplot[fill=blue!45, draw=blue!60!black] table[x=s2c, y expr=\coordindex]{generated/bytes.dat};
+\addlegendentry{server to client}
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{Handshake size with hybrid key agreement.} DIT rows are for a domain the client has not seen before unless stated. Rows marked * are computed from byte-exact message encodings; the others are measured.}
+\label{fig:bytes}
+\end{figure}

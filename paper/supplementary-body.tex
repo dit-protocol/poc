@@ -1,0 +1,599 @@
+\section{Supplementary Figures}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small, >={Stealth[length=4pt]},
+  lvl/.style={draw, rounded corners=2pt, minimum width=44mm, minimum height=8mm, align=center, fill=#1},
+  note/.style={font=\scriptsize, align=left, text width=62mm}]
+  \node[lvl=gray!8]   (dns) at (0,0)    {DNS control of $d$};
+  \node[lvl=blue!7]   (ra)  at (0,-1.3) {Recovery authority $\RA$ ($t$-of-$n$)};
+  \node[lvl=blue!7]   (ik)  at (0,-2.6) {Identity key $\IK$};
+  \node[lvl=green!8]  (eak) at (0,-3.9) {Epoch key $\EAK$};
+  \draw[->] (dns) -- node[right, font=\scriptsize]{genesis, renew} (ra);
+  \draw[->] (ra) -- node[right, font=\scriptsize]{recover} (ik);
+  \draw[->] (ik) -- node[right, font=\scriptsize]{epoch credential / delegate} (eak);
+  \node[note, anchor=west] at (4.6,0)    {overrides everything below once the lease has lapsed: within $L$ (90 days)};
+  \node[note, anchor=west] at (4.6,-1.3) {replaces $\IK$ at the next checkpoint; binds all clients within $\Df$ (24 h)};
+  \node[note, anchor=west] at (4.6,-2.6) {rotates itself; cannot change $\RA$};
+  \node[note, anchor=west] at (4.6,-3.9) {valid for one epoch (credential lifetime at most 48 h)};
+  \node[font=\scriptsize\itshape, anchor=east] at (-3.2,-0.65) {slower,};
+  \node[font=\scriptsize\itshape, anchor=east] at (-3.2,-1.0) {stronger};
+  \draw[->, gray] (-3.0,-3.9) -- (-3.0,0);
+\end{tikzpicture}
+\caption{\textbf{The hierarchy of authorities for one domain.} Each level can replace the level below it; the time by which a replacement takes effect grows towards the top.}
+\label{fig:hierarchy}
+\end{figure}
+
+% Log, map, checkpoint and anchor.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=3.5pt]},
+  h/.style={draw, circle, minimum size=5.5mm, inner sep=0pt, fill=gray!6},
+  hp/.style={h, fill=blue!18, draw=blue!60!black, thick},
+  hs/.style={h, fill=orange!22, draw=orange!70!black},
+  he/.style={h, dashed, fill=white},
+  lf/.style={draw, rounded corners=1pt, minimum height=5mm, minimum width=6mm, inner sep=2pt, fill=gray!6},
+  ttl/.style={align=right, anchor=east},
+  txt/.style={font=\scriptsize, align=left, anchor=north west}]
+%% Checkpoint and anchor
+\node[draw, rounded corners=2pt, fill=orange!8, minimum width=84mm, minimum height=8mm] (cp) at (4.75,0.8)
+  {checkpoint $C=(\mathit{origin},\ n,\ \mathit{size},\ r_{\mathrm L},\ r_{\mathrm M},\ T)$};
+\node[draw, rounded corners=2pt, fill=green!10, align=center, minimum height=8mm, right=5mm of cp] (cos) {$q$ witness\\cosignatures};
+\draw[thick] (cp.east) -- node[above, font=\scriptsize\bfseries, yshift=4mm]{anchor} (cos.west);
+
+%% Log tree
+\node[h] (rl) at (2.0,-0.9) {$r_{\mathrm L}$};
+\node[h] (a) at (1.0,-1.7) {}; \node[h] (b) at (3.0,-1.7) {};
+\foreach \x/\n in {0.5/1,1.5/2,2.5/3,3.5/4} { \node[lf] (o\n) at (\x,-2.6) {$o_{\n}$}; }
+\draw (rl) -- (a); \draw (rl) -- (b);
+\draw (a) -- (o1); \draw (a) -- (o2); \draw (b) -- (o3); \draw (b) -- (o4);
+\node[ttl, left=4mm of rl] {\small\bfseries Log\\all operations, in order};
+\draw[->, gray] (cp.south -| rl) -- (rl);
+\node[txt, text width=46mm] at (-0.2,-3.15) {RFC 9162 Merkle tree with SHA-384. Read by monitors and auditors; a witness keeps only its frontier ($O(\log\mathit{size})$ hashes).};
+
+%% Map tree
+\node[hp] (m0) at (8.2,-0.9) {$r_{\mathrm M}$};
+\node[hp] (m1) at (7.2,-1.7) {}; \node[hs] (s1) at (9.2,-1.7) {};
+\node[hs] (s2) at (6.4,-2.5) {}; \node[hp] (m2) at (8.0,-2.5) {};
+\node[hp, rectangle, rounded corners=1pt, minimum size=0pt, inner sep=2.5pt] (lfd) at (7.2,-3.4) {$\Hash(d)\mapsto\Hash(\st_d)$};
+\node[he] (s3) at (8.9,-3.4) {$\varnothing$};
+\draw[blue!60!black, thick] (m0) -- (m1); \draw (m0) -- (s1);
+\draw (m1) -- (s2); \draw[blue!60!black, thick] (m1) -- (m2);
+\draw[blue!60!black, thick] (m2) -- (lfd); \draw (m2) -- (s3);
+\foreach \n in {s1,s2} { \draw[gray, dotted] (\n) -- ++(-0.3,-0.45); \draw[gray, dotted] (\n) -- ++(0.3,-0.45); }
+\node[ttl, left=4mm of m0] {\small\bfseries Map\\current state of each domain};
+\draw[->, gray] (cp.south -| m0) -- (m0);
+\node[txt, text width=55mm] at (5.6,-3.95) {Sparse Merkle tree keyed by $\Hash(d)$; a lone entry sits at the shallowest free position, so a proof has $\approx\log_2 N$ siblings. The same proof lets a witness compute the new root after an update.};
+
+%% Legend
+\node[hs, minimum size=3mm] (lg1) at (10.15,-1.5) {}; \node[anchor=west] at (lg1.east) {sibling, sent in the proof $\pi$};
+\node[hp, minimum size=3mm] (lg2) at (10.15,-2.0) {}; \node[anchor=west] at (lg2.east) {recomputed by the verifier};
+\node[he, minimum size=3mm] (lg3) at (10.15,-2.5) {}; \node[anchor=west] at (lg3.east) {empty subtree};
+\end{tikzpicture}
+\caption{\textbf{The two authenticated structures and the checkpoint that commits to both.} A client holding an anchor checks the state of $d$ with the map proof $\pi$ alone (highlighted path) and never needs the log. Shown with depth~3; the real key space has 256 levels, almost all collapsed.}
+\label{fig:structures}
+\end{figure}
+
+% One checkpoint interval as a message sequence.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=4pt]},
+  hd/.style={draw, rounded corners=2pt, minimum width=21mm, minimum height=6.5mm, align=center, fill=#1, font=\small},
+  act/.style={draw, fill=gray!10, rounded corners=1pt, align=center, inner sep=2.5pt, font=\scriptsize},
+  lab/.style={font=\scriptsize, inner sep=1pt, align=center}]
+\def\yb{-7.9}
+\foreach \x/\n/\c/\t in {0/ow/blue!7/Owner, 3.0/lo/orange!10/Log operator, 6.1/wi/orange!10/Witnesses ($m$), 9.2/sv/green!8/Server, 12.0/cl/green!8/Client} {
+  \node[hd=\c] (\n) at (\x,0) {\t};
+  \draw[gray] (\x,-0.33) -- (\x,\yb);
+}
+\draw[->] (0,-0.85) -- node[lab, above]{signed operation} (3.0,-0.85);
+\node[act] at (3.0,-1.65) {apply, append,\\update map, form $C'$};
+\draw[->] (3.0,-2.55) -- node[lab, above]{bundle $(C,\ \text{items},\ C')$} (6.1,-2.55);
+\node[act] at (6.1,-3.35) {Alg.~\ref{M-alg:witness}: re-execute,\\check $r_{\mathrm L}, r_{\mathrm M}, T$};
+\draw[->] (6.1,-4.25) -- node[lab, above]{cosignature on $C'$} (3.0,-4.25);
+\node[act] at (3.0,-5.0) {anchor $=$\\$C'+q$ cosignatures};
+\draw[->] (9.2,-5.95) -- node[lab, above]{fetch staple} (3.0,-5.95);
+\draw[->] (3.0,-6.45) -- node[lab, above]{anchor, $\st_d$, $\pi$} (9.2,-6.45);
+\draw[<->, thick] (9.2,-7.15) -- node[lab, above]{TLS 1.3 $+$ staple} (12.0,-7.15);
+\node[act] at (12.0,-7.6) {Alg.~\ref{M-alg:client}};
+\draw[decorate, decoration={brace, amplitude=4pt, mirror}] (-0.6,-0.65) -- node[left=5pt, align=right]{one\\interval\\(1 h)} (-0.6,-5.45);
+\draw[decorate, decoration={brace, amplitude=4pt}] (12.75,-5.75) -- node[right=5pt, align=left]{within\\$\Df$} (12.75,-7.85);
+\end{tikzpicture}
+\caption{\textbf{One checkpoint interval.} An operation is final once the anchor exists; servers re-staple once per anchor; clients talk only to servers. Witnesses never contact the DNS or the owner: everything they check is in the bundle.}
+\label{fig:cycle}
+\end{figure}
+
+% Dependency structure of the security argument.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=3.5pt]},
+  as/.style={draw, rounded corners=1.5pt, fill=gray!8, align=center, text width=16mm, minimum height=9mm, inner sep=1.5pt},
+  le/.style={draw, rounded corners=1.5pt, fill=blue!6, align=center, text width=15mm, minimum height=8mm, inner sep=1.5pt},
+  th/.style={draw, rounded corners=1.5pt, fill=green!10, draw=green!40!black, align=center, text width=23mm, minimum height=9mm, inner sep=1.5pt},
+  e/.style={->, gray!60!black}]
+\node[draw, rounded corners=1.5pt, fill=gray!8, minimum width=148mm, minimum height=6.5mm] (base) at (6.8,0)
+  {Assumptions 1 and 2 (collision resistance of SHA-384; unforgeability of ML-DSA-65): used by every lemma and theorem};
+\node[as] (a6) at (-0.2,1.5) {Asm.~6\\witnesses, clocks};
+\node[as] (a3) at (6.2,1.5) {Asm.~3\\ML-KEM IND-CCA};
+\node[as] (a4) at (8.2,1.5) {Asm.~4\\HMAC PRF, dual-PRF};
+\node[as] (a8) at (10.2,1.5) {Asm.~8\\erasure};
+\node[as, fill=red!8] (a5) at (12.0,1.5) {Asm.~5\\DNSSEC (classical)};
+\node[as, text width=18mm] (a7) at (13.9,1.5) {Asm.~7\\trustee\\authorisation};
+\node[le] (l1) at (1.7,3.0) {Lemma 1\\log};
+\node[le] (l2) at (3.5,3.0) {Lemma 2\\map};
+\node[le] (l3) at (5.6,3.0) {Lemma 3\\exporter};
+\node[th] (t1) at (1.7,4.6) {Thm 1 (G1)\\ledger integrity};
+\node[th] (t3) at (5.6,4.6) {Thm 3 (G3)\\server\\authentication};
+\node[th] (t5) at (12.9,4.6) {Thm 5 (G5)\\identity continuity};
+\node[th] (t2) at (1.7,6.2) {Thm 2 (G2)\\bounded staleness};
+\node[th] (t4) at (8.2,6.2) {Thm 4 (G4)\\secrecy, forward secrecy};
+\node[th] (t6) at (12.9,6.2) {Thm 6 (G6)\\recoverability};
+\node[draw, rounded corners=1.5pt, fill=yellow!18, minimum width=148mm, minimum height=6.5mm] (c1) at (6.8,7.65)
+  {Corollary 1: post-quantum coverage of Theorems 1--6 (Theorem 5 only for identities that are already active)};
+\draw[e] (l1) -- (t1); \draw[e] (l2) -- (t1); \draw[e] (a6) -- (t1);
+\draw[e] (t1) -- (t2); \draw[e] (l2.north) to[out=90, in=-10] (t2.east);
+\draw[e] (l3) -- (t3);
+\draw[e] (t3) -- (t4); \draw[e] (a3) -- (t4); \draw[e] (a4) -- (t4); \draw[e] (a8) -- (t4);
+\draw[e] (2.6,4.13) -- (2.6,3.82) -- (11.9,3.82) -- (11.9,4.13);
+\draw[e] (a5) -- (t5); \draw[e] (a7) -- (t5);
+\draw[e] (t5) -- (t6); \draw[e] (t2.north east) to[out=12, in=168] (t6.north west);
+\foreach \t in {t2,t4,t6} { \draw[e, dashed] (\t.north) -- (c1.south -| \t.north); }
+\node[font=\scriptsize\itshape] at (4.3,2.25) {also checked in ProVerif};
+\end{tikzpicture}
+\caption{\textbf{Structure of the security argument.} Arrows point from what a result uses to the result.. Only Assumption~5 (DNSSEC, red) is classical. It enters only through Theorem~\ref{M-thm:continuity}, which is why a quantum adversary affects new enrolments and not existing identities.}
+\label{fig:proofmap}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.62\textwidth, height=4.6cm, xlabel={$\log_2$ of the number of identities in the map}, ylabel={Proof size (bytes)},
+  xmin=8, xmax=31, ymin=0, ymax=1700, grid=major, grid style={gray!20}, legend pos=south east, legend cell align=left, legend style={font=\scriptsize, draw=none, fill=none},
+  tick label style={font=\scriptsize}, label style={font=\small}]
+\addplot[only marks, mark=*, mark size=1.8pt, blue!60!black] table[x=log2n, y=bytes]{generated/proofs.dat};
+\addlegendentry{measured (mean of 2{,}000 proofs)}
+\addplot[domain=8:30, samples=2, dashed, gray!70!black] {\res{proof_fit_icpt}+\res{proof_fit_slope}*x};
+\addlegendentry{fit, extrapolated beyond $2^{23}$}
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{Size of a map proof as the number of enrolled identities grows.}}
+\label{fig:proof}
+\end{figure}
+
+% Where the authentication bytes go.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar stacked, width=0.78\textwidth, height=5.2cm, bar width=8pt,
+  xlabel={Authentication data (kB)}, xmin=0, xmax=23,
+  ytick=data, yticklabels from table={generated/composition.dat}{label}, y dir=reverse,
+  tick label style={font=\scriptsize}, label style={font=\small}, xmajorgrids, grid style={gray!20},
+  legend style={font=\scriptsize, draw=none, at={(0.5,-0.3)}, anchor=north, legend columns=5, column sep=6pt}, legend cell align=left,
+  enlarge y limits=0.13]
+\addplot[fill=blue!55, draw=blue!70!black] table[x=sig, y expr=\coordindex]{generated/composition.dat}; \addlegendentry{signatures}
+\addplot[fill=blue!22, draw=blue!50!black] table[x=pk, y expr=\coordindex]{generated/composition.dat}; \addlegendentry{public keys}
+\addplot[fill=orange!60, draw=orange!70!black] table[x=proof, y expr=\coordindex]{generated/composition.dat}; \addlegendentry{map proof}
+\addplot[fill=green!45, draw=green!40!black] table[x=state, y expr=\coordindex]{generated/composition.dat}; \addlegendentry{state}
+\addplot[fill=gray!35, draw=gray!60!black] table[x=other, y expr=\coordindex]{generated/composition.dat}; \addlegendentry{encoding, X.509 and SCT fields}
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{Where the authentication bytes go.} Composition of the authentication data for a domain the client has not seen before: the content of the Certificate and CertificateVerify messages, or of the DIT authenticator (without anchor).. Signatures dominate every configuration. A conventional chain carries five (leaf, intermediate, two SCTs, handshake), DIT two with offline delegation and one with logged delegation; the map proof that replaces the others is under 1\,kB. Rows marked * are computed from byte-exact encodings; the last row is measured.}
+\label{fig:composition}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar stacked, width=0.74\textwidth, height=6.4cm, bar width=7pt,
+  xlabel={Handshake size (kB of TCP payload)}, xmin=0, xmax=26,
+  ytick=data, yticklabels from table={generated/bytes.dat}{label}, y dir=reverse,
+  tick label style={font=\scriptsize}, label style={font=\small}, xmajorgrids, grid style={gray!20},
+  legend style={font=\scriptsize, draw=none, at={(0.98,0.05)}, anchor=south east}, legend cell align=left, enlarge y limits=0.07]
+\addplot[fill=gray!55, draw=gray!70!black] table[x=c2s, y expr=\coordindex]{generated/bytes.dat};
+\addlegendentry{client to server}
+\addplot[fill=blue!45, draw=blue!60!black] table[x=s2c, y expr=\coordindex]{generated/bytes.dat};
+\addlegendentry{server to client}
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{Handshake size with hybrid key agreement.} DIT rows are for a domain the client has not seen before unless stated. Rows marked * are computed from byte-exact message encodings; the others are measured.}
+\label{fig:bytes}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.6\textwidth, height=4.6cm, xlabel={chain proof size (bytes)}, ylabel={fraction of domains}, xmode=log,
+  xmin=1500, xmax=20000, ymin=0, ymax=1, grid=major, grid style={gray!20}, tick label style={font=\scriptsize}, label style={font=\small}]
+\addplot[thick, blue!60!black, const plot] table[x=bytes, y=cdf]{generated/dnssec_cdf.dat};
+\IfFileExists{generated/dnssec_synth.dat}{\addplot[dashed, gray] table[x=bytes, y=cdf]{generated/dnssec_synth.dat};}{}
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{DNSSEC chain proofs of real domains.} Distribution of the size of the chain proof, from the root trust anchor to the apex record set, for the \res{dr_ok} domains of our sample with a validatable chain (collected \res{dr_date}); the dashed line is the synthetic hierarchy used in the other experiments. Median \res{dr_proofp50}, 90th percentile \res{dr_proofp90}, 99th percentile \res{dr_proofp99} bytes; verification median \res{dr_verifyp50}\,\textmu s, 99th percentile \res{dr_verifyp99}\,\textmu s. \res{dr_depththreepct}\% of chains have three zones; for \res{dr_ecdsapct}\% of domains the zone holding their records signs with ECDSA P-256 and for \res{dr_rsapct}\% with RSA; the chains span \res{dr_tlds} top-level domains. All values measured.}
+\label{fig:dnscdf}
+\end{figure}
+
+\clearpage
+\section{Supplementary Tables}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Participants, the secrets and state each holds, and what each is relied upon for.} $\Hash$ is SHA-384; all signature keys are ML-DSA-65.}
+\label{tab:entities}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Participant} & \textbf{Secret keys} & \textbf{State} & \textbf{Relied upon for} \\
+\midrule
+Domain owner & identity key $\IK$ & its sequence numbers & authorising its own operations \\
+Trustees ($n$ per domain) & one recovery key each & none & approving a recovery only when the owner asks (\secref{sec:recoveryauth}) \\
+DNS hierarchy & zone keys & zones & name authority at enrolment and renewal \\
+Log operator & none required & log entries, map, all states & availability only \\
+Witness & one cosigning key & last checkpoint, log frontier, map root & re-executing transitions; at most $f$ of $m$ may be faulty \\
+Monitor & none & a copy of the log & noticing unexpected operations on names it watches \\
+Server & epoch key $\EAK$ & current staple (anchor number, state, proof), epoch credential & nothing beyond holding $\EAK$ \\
+Client & none & witness public keys, quorum $q$, recent anchors, per-domain cache & nothing \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Protocol parameters and the values used in the evaluation.}}
+\label{tab:params}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Symbol} & \textbf{Value} & \textbf{Meaning} \\
+\midrule
+$m,\ q,\ f$ & 7, 5, 2 & witnesses trusted by a client; cosignatures required; faulty witnesses tolerated ($2q-m>f$) \\
+$I$ & 1 h & interval between anchors \\
+$\Df$ & 24 h & freshness bound: maximum age of an anchor a client relies on \\
+$\varepsilon$ & 300 s & tolerated difference between a timestamp and a verifier's clock \\
+$\kappa$ & 4 & anchors by which a staple may trail the newest anchor a client holds \\
+$L$ & 90 d & maximum lease; renewal is expected after 60 days \\
+$\Da$ & 24 h & activation delay after genesis \\
+--- & $\le$ 48 h & lifetime of an epoch credential (keys change every 24 h) \\
+--- & $\le$ 8 d & lifetime of a logged delegation \\
+$t,\ n$ & 3, 5 & recovery threshold and number of trustees ($n\le 16$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Adversarial scenarios in the artifact's test suite and the observed outcome.} Each is one or more assertions in \texttt{sim/sim\_test.go}.}
+\label{tab:tests}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+\textbf{Cap.} & \textbf{Scenario} & \textbf{Outcome} \\
+\midrule
+A1 & Server presents another domain's valid state and credential & client rejects: state is for another domain \\
+A1 & Epoch credential signed by a key other than the identity key & client rejects \\
+A1 & Anchor with 4 of 5 cosignatures, a repeated cosignature, or unknown witnesses & client rejects \\
+A2 & Operator reports a wrong map root or log root, back-dates a checkpoint, or replays a logged operation & every witness refuses to cosign \\
+A2 & Operator presents two different successors of one checkpoint & witness cosigns one, refuses the other \\
+A2 & Witness is asked to skip checkpoints, or to cosign an old one & refused; catch-up without cosigning succeeds \\
+A5 & DNS-authorised genesis against an active identity & refused \\
+A5 & Renewal with a DNS record committing to other keys & refused \\
+A5 & Enrolment by a party with momentary DNS control; holder re-enrols within $\Da$ & first enrolment displaced before any client accepts it \\
+A7 & Thief rotates the identity key repeatedly; trustees' earlier recovery is then submitted & recovery applies; thief's later operations refused \\
+A7 & Thief attempts a recovery without trustees, or with $t-1$ & refused \\
+A7 & Thief replays its last valid staple after recovery & accepted within $\Df$ by a client holding no newer anchor; rejected after $\kappa$ newer anchors or after $\Df$ \\
+--- & Lease lapses & clients reject; DNS holder re-enrols; unusable until $\Da$ passes \\
+--- & Offline credential for a domain with logged delegation & client rejects \\
+--- & Resumption after the verified epoch key has expired & not offered; full authentication fails \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\caption{\textbf{Sizes of DIT objects (bytes).}}\label{tab:objects}
+\begin{tabular}{@{}lr@{}}
+\toprule
+ML-DSA-65 public key / signature & \res{size_pk} / \res{size_sig} \\
+State (offline / logged delegation) & \res{size_state} / \res{size_state_ld} \\
+Map proof, $2^{20}$ identities (mean / max) & \res{proof_20_bytes} / \res{proof_20_max} \\
+Epoch credential (binary / X.509) & \res{size_cred} / \res{size_x_epoch} \\
+Checkpoint & \res{size_checkpoint} \\
+Anchor (5 cosignatures) & \res{size_anchor} \\
+Client hint & \res{size_hint} \\
+DNSSEC chain proof & \res{size_dnsproof} \\
+\midrule
+Log entry: \op{genesis} & \res{op_genesis_bytes} \\
+Log entry: \op{renew} & \res{op_renew_bytes} \\
+Log entry: \op{rotate} & \res{op_rotate_bytes} \\
+Log entry: \op{delegate} & \res{op_delegate_bytes} \\
+Log entry: \op{recover} (3 of 5) & \res{op_recover_bytes} \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\caption{\textbf{Primitive costs (\textmu s per operation, one core).}}\label{tab:prim}
+\begin{tabular}{@{}lr@{}}
+\toprule
+ML-DSA-65 key generation & \res{us_mldsa65_keygen} \\
+ML-DSA-65 sign / verify & \res{us_mldsa65_sign} / \res{us_mldsa65_verify} \\
+ECDSA P-256 sign / verify & \res{us_ecdsa_p256_sign} / \res{us_ecdsa_p256_verify} \\
+Ed25519 sign / verify & \res{us_ed25519_sign} / \res{us_ed25519_verify} \\
+ML-KEM-768 key generation & \res{us_mlkem768_keygen} \\
+ML-KEM-768 encaps / decaps & \res{us_mlkem768_encaps} / \res{us_mlkem768_decaps} \\
+X25519 keygen / agreement & \res{us_x25519_keygen} / \res{us_x25519_ecdh} \\
+SHA-256/SHA-384/SHA3-384, 1 kB & \res{us_sha256_1k} / \res{us_sha384_1k} / \res{us_sha3_384_1k} \\
+SHA-384 / SHA3-384, tree node & \res{us_sha384_node} / \res{us_sha3_384_node} \\
+\midrule
+Map proof verification ($2^{20}$) & \res{proof_20_verify} \\
+Anchor verification (5 signatures) & \res{verify_anchor_us} \\
+Epoch credential verification & \res{verify_cred_us} \\
+DNSSEC chain verification & \res{verify_dns_us} \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Handshake size.} Handshake size in bytes of TCP payload, both directions, with hybrid key agreement (X25519MLKEM768) except in the first row. ``Auth.\ data'' is the excess over the resumed handshake, which carries key agreement only. ``Segments'' is the number of 1{,}460-byte TCP segments needed for the server's bytes. Rows marked * are computed (\secref{sec:measure}); all others are measured.}
+\label{tab:bytes}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrrr@{}}
+\toprule
+\textbf{Configuration} & \textbf{Client} & \textbf{Server} & \textbf{Total} & \textbf{Auth.\ data} & \textbf{Segments} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Conventional chain: leaf with two SCTs, one intermediate}} \\
+ECDSA P-256, X25519 key agreement & \res{bytes_tls_classic_full_c2s} & \res{bytes_tls_classic_full_s2c} & \res{bytes_tls_classic_full_total} & --- & \res{segs_tls_classic_full} \\
+ECDSA P-256 & \res{bytes_tls_hybrid_full_c2s} & \res{bytes_tls_hybrid_full_s2c} & \res{bytes_tls_hybrid_full_total} & \res{auth_tls_hybrid_full} & \res{segs_tls_hybrid_full} \\
+ML-DSA-44* & \res{bytes_pki_mldsa44_full_c2s} & \res{bytes_pki_mldsa44_full_s2c} & \res{bytes_pki_mldsa44_full_total} & \res{auth_pki_mldsa44_full} & \res{segs_pki_mldsa44_full} \\
+ML-DSA-65* & \res{bytes_pki_mldsa65_full_c2s} & \res{bytes_pki_mldsa65_full_s2c} & \res{bytes_pki_mldsa65_full_total} & \res{auth_pki_mldsa65_full} & \res{segs_pki_mldsa65_full} \\
+\addlinespace
+\multicolumn{6}{@{}l}{\emph{DIT, certificate profile (ML-DSA-65), domain not seen before}} \\
+Offline delegation* & \res{bytes_ditc_od_full_c2s} & \res{bytes_ditc_od_full_s2c} & \res{bytes_ditc_od_full_total} & \res{auth_ditc_od_full} & \res{segs_ditc_od_full} \\
+Logged delegation* & \res{bytes_ditc_ld_full_c2s} & \res{bytes_ditc_ld_full_s2c} & \res{bytes_ditc_ld_full_total} & \res{auth_ditc_ld_full} & \res{segs_ditc_ld_full} \\
+\addlinespace
+\multicolumn{6}{@{}l}{\emph{DIT, exporter profile (ML-DSA-65), offline delegation}} \\
+First connection ever (no anchor held) & \res{bytes_dit_od_first_c2s} & \res{bytes_dit_od_first_s2c} & \res{bytes_dit_od_first_total} & \res{auth_dit_od_first} & \res{segs_dit_od_first} \\
+Domain not seen before & \res{bytes_dit_od_newdomain_c2s} & \res{bytes_dit_od_newdomain_s2c} & \res{bytes_dit_od_newdomain_total} & \res{auth_dit_od_newdomain} & \res{segs_dit_od_newdomain} \\
+Known domain, new anchor & \res{bytes_dit_od_newanchor_c2s} & \res{bytes_dit_od_newanchor_s2c} & \res{bytes_dit_od_newanchor_total} & \res{auth_dit_od_newanchor} & \res{segs_dit_od_newanchor} \\
+Known domain, same anchor & \res{bytes_dit_od_repeat_c2s} & \res{bytes_dit_od_repeat_s2c} & \res{bytes_dit_od_repeat_total} & \res{auth_dit_od_repeat} & \res{segs_dit_od_repeat} \\
+\addlinespace
+\multicolumn{6}{@{}l}{\emph{DIT, exporter profile (ML-DSA-65), logged delegation}} \\
+First connection ever (no anchor held) & \res{bytes_dit_ld_first_c2s} & \res{bytes_dit_ld_first_s2c} & \res{bytes_dit_ld_first_total} & \res{auth_dit_ld_first} & \res{segs_dit_ld_first} \\
+Domain not seen before & \res{bytes_dit_ld_newdomain_c2s} & \res{bytes_dit_ld_newdomain_s2c} & \res{bytes_dit_ld_newdomain_total} & \res{auth_dit_ld_newdomain} & \res{segs_dit_ld_newdomain} \\
+Known domain, new anchor & \res{bytes_dit_ld_newanchor_c2s} & \res{bytes_dit_ld_newanchor_s2c} & \res{bytes_dit_ld_newanchor_total} & \res{auth_dit_ld_newanchor} & \res{segs_dit_ld_newanchor} \\
+\addlinespace
+\multicolumn{6}{@{}l}{\emph{Resumption}} \\
+Conventional TLS~1.3 & \res{bytes_tls_hybrid_resumed_c2s} & \res{bytes_tls_hybrid_resumed_s2c} & \res{bytes_tls_hybrid_resumed_total} & 0 & \res{segs_tls_hybrid_resumed} \\
+DIT & \res{bytes_dit_od_resumed_c2s} & \res{bytes_dit_od_resumed_s2c} & \res{bytes_dit_od_resumed_total} & 0 & \res{segs_dit_od_resumed} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Processor time and throughput.} Processor time per handshake and throughput of a server restricted to one core (measured). Client time is for a load generator on three cores and includes certificate-chain or DIT verification.}
+\label{tab:cpu}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Configuration} & \textbf{Handshakes/s} & \textbf{Server ms} & \textbf{Client ms} \\
+\midrule
+TLS~1.3, ECDSA chain, X25519 & \res{tp_tls_classic_full_hs} & \res{tp_tls_classic_full_srv} & \res{tp_tls_classic_full_cli} \\
+TLS~1.3, ECDSA chain, hybrid & \res{tp_tls_hybrid_full_hs} & \res{tp_tls_hybrid_full_srv} & \res{tp_tls_hybrid_full_cli} \\
+DIT exporter, offline delegation, new domain & \res{tp_dit_od_newdomain_hs} & \res{tp_dit_od_newdomain_srv} & \res{tp_dit_od_newdomain_cli} \\
+DIT exporter, logged delegation, new domain & \res{tp_dit_ld_newdomain_hs} & \res{tp_dit_ld_newdomain_srv} & \res{tp_dit_ld_newdomain_cli} \\
+DIT exporter, repeat visit & \res{tp_dit_od_repeat_hs} & \res{tp_dit_od_repeat_srv} & \res{tp_dit_od_repeat_cli} \\
+TLS~1.3 resumption, hybrid & \res{tp_tls_hybrid_resumed_hs} & \res{tp_tls_hybrid_resumed_srv} & \res{tp_tls_hybrid_resumed_cli} \\
+DIT resumption & \res{tp_dit_od_resumed_hs} & \res{tp_dit_od_resumed_srv} & \res{tp_dit_od_resumed_cli} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Measurements on OpenSSL~4.1.} Handshake bytes (TCP payload until the client's Finished message; means over 50 handshakes), TCP segments the server needs at a maximum segment size of 1{,}448 bytes, and server processor time per handshake with the server on one core, handling one connection at a time; the last two columns give the corresponding handshakes per second of server processor time and the ratio to the ECDSA chain. The server was not saturated (it was busy \res{ossl_util_min}--\res{ossl_util_max}\% of the time), so these are capacities, not observed rates. The server runs under Python bindings; processor times include interpreter overhead and are comparable only with each other. For the DIT certificate profile the staple is carried in a certificate extension, \res{ditc_carriage_extra} bytes more than the specified certificate-status encoding; the specified size is \res{ossl_ditc_spec_s2c} server bytes. All values measured.}
+\label{tab:openssl}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Configuration} & \textbf{Client (B)} & \textbf{Server (B)} & \textbf{Segments} & \textbf{CPU (ms)} & \textbf{Hs/CPU-s} & \textbf{CPU ratio} \\
+\midrule
+Chain, ECDSA P-256 & \res{ossl_ecdsa_c2s} & \res{ossl_ecdsa_s2c} & \res{ossl_ecdsa_segs} & \res{ossl_ecdsa_srv} & \res{ossl_ecdsa_hs} & 1.00 \\
+Chain, ML-DSA-44 & \res{ossl_mldsa44_c2s} & \res{ossl_mldsa44_s2c} & \res{ossl_mldsa44_segs} & \res{ossl_mldsa44_srv} & \res{ossl_mldsa44_hs} & \res{ossl_mldsa44_cpu_ratio} \\
+Chain, ML-DSA-65 & \res{ossl_mldsa65_c2s} & \res{ossl_mldsa65_s2c} & \res{ossl_mldsa65_segs} & \res{ossl_mldsa65_srv} & \res{ossl_mldsa65_hs} & \res{ossl_mldsa65_cpu_ratio} \\
+DIT certificate profile & \res{ossl_ditc_c2s} & \res{ossl_ditc_s2c} & \res{ossl_ditc_segs} & \res{ossl_ditc_srv} & \res{ossl_ditc_hs} & \res{ossl_ditc_cpu_ratio} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{\textbf{Time to an authenticated connection at 40\,ms round-trip time.} Milliseconds from the client's first TCP segment until it has authenticated the server: median / 95th / 99th percentile over 200 connections, at 0, 1, 2 and 5\% loss per direction on the client's link. A connection that did not complete within 30\,s would count as 30\,s; \res{net_fail_total} of the \res{net_conns_total} connections of this experiment failed. Under loss the 95th and 99th percentiles are dominated by TCP retransmission timeouts (at least 200\,ms, and 1\,s for a lost SYN), which affect every configuration. All values measured.}
+\label{tab:net40}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}
+\toprule
+\textbf{Configuration} & \textbf{0\%} & \textbf{1\%} & \textbf{2\%} & \textbf{5\%} \\
+\midrule
+TLS, ECDSA chain (Go) & \res{net_40_0_tls_hybrid_full_p50} / \res{net_40_0_tls_hybrid_full_p95} / \res{net_40_0_tls_hybrid_full_p99} & \res{net_40_1_tls_hybrid_full_p50} / \res{net_40_1_tls_hybrid_full_p95} / \res{net_40_1_tls_hybrid_full_p99} & \res{net_40_2_tls_hybrid_full_p50} / \res{net_40_2_tls_hybrid_full_p95} / \res{net_40_2_tls_hybrid_full_p99} & \res{net_40_5_tls_hybrid_full_p50} / \res{net_40_5_tls_hybrid_full_p95} / \res{net_40_5_tls_hybrid_full_p99} \\
+TLS, ECDSA chain (OpenSSL) & \res{net_40_0_ossl_ecdsa_p50} / \res{net_40_0_ossl_ecdsa_p95} / \res{net_40_0_ossl_ecdsa_p99} & \res{net_40_1_ossl_ecdsa_p50} / \res{net_40_1_ossl_ecdsa_p95} / \res{net_40_1_ossl_ecdsa_p99} & \res{net_40_2_ossl_ecdsa_p50} / \res{net_40_2_ossl_ecdsa_p95} / \res{net_40_2_ossl_ecdsa_p99} & \res{net_40_5_ossl_ecdsa_p50} / \res{net_40_5_ossl_ecdsa_p95} / \res{net_40_5_ossl_ecdsa_p99} \\
+ML-DSA-44 chain (OpenSSL) & \res{net_40_0_ossl_mldsa44_p50} / \res{net_40_0_ossl_mldsa44_p95} / \res{net_40_0_ossl_mldsa44_p99} & \res{net_40_1_ossl_mldsa44_p50} / \res{net_40_1_ossl_mldsa44_p95} / \res{net_40_1_ossl_mldsa44_p99} & \res{net_40_2_ossl_mldsa44_p50} / \res{net_40_2_ossl_mldsa44_p95} / \res{net_40_2_ossl_mldsa44_p99} & \res{net_40_5_ossl_mldsa44_p50} / \res{net_40_5_ossl_mldsa44_p95} / \res{net_40_5_ossl_mldsa44_p99} \\
+ML-DSA-65 chain (OpenSSL) & \res{net_40_0_ossl_mldsa65_p50} / \res{net_40_0_ossl_mldsa65_p95} / \res{net_40_0_ossl_mldsa65_p99} & \res{net_40_1_ossl_mldsa65_p50} / \res{net_40_1_ossl_mldsa65_p95} / \res{net_40_1_ossl_mldsa65_p99} & \res{net_40_2_ossl_mldsa65_p50} / \res{net_40_2_ossl_mldsa65_p95} / \res{net_40_2_ossl_mldsa65_p99} & \res{net_40_5_ossl_mldsa65_p50} / \res{net_40_5_ossl_mldsa65_p95} / \res{net_40_5_ossl_mldsa65_p99} \\
+DIT certificate profile (OpenSSL) & \res{net_40_0_ossl_ditc_p50} / \res{net_40_0_ossl_ditc_p95} / \res{net_40_0_ossl_ditc_p99} & \res{net_40_1_ossl_ditc_p50} / \res{net_40_1_ossl_ditc_p95} / \res{net_40_1_ossl_ditc_p99} & \res{net_40_2_ossl_ditc_p50} / \res{net_40_2_ossl_ditc_p95} / \res{net_40_2_ossl_ditc_p99} & \res{net_40_5_ossl_ditc_p50} / \res{net_40_5_ossl_ditc_p95} / \res{net_40_5_ossl_ditc_p99} \\
+DIT exporter, new domain (Go) & \res{net_40_0_dit_od_newdomain_p50} / \res{net_40_0_dit_od_newdomain_p95} / \res{net_40_0_dit_od_newdomain_p99} & \res{net_40_1_dit_od_newdomain_p50} / \res{net_40_1_dit_od_newdomain_p95} / \res{net_40_1_dit_od_newdomain_p99} & \res{net_40_2_dit_od_newdomain_p50} / \res{net_40_2_dit_od_newdomain_p95} / \res{net_40_2_dit_od_newdomain_p99} & \res{net_40_5_dit_od_newdomain_p50} / \res{net_40_5_dit_od_newdomain_p95} / \res{net_40_5_dit_od_newdomain_p99} \\
+DIT exporter, known domain (Go) & \res{net_40_0_dit_od_repeat_p50} / \res{net_40_0_dit_od_repeat_p95} / \res{net_40_0_dit_od_repeat_p99} & \res{net_40_1_dit_od_repeat_p50} / \res{net_40_1_dit_od_repeat_p95} / \res{net_40_1_dit_od_repeat_p99} & \res{net_40_2_dit_od_repeat_p50} / \res{net_40_2_dit_od_repeat_p95} / \res{net_40_2_dit_od_repeat_p99} & \res{net_40_5_dit_od_repeat_p50} / \res{net_40_5_dit_od_repeat_p95} / \res{net_40_5_dit_od_repeat_p99} \\
+TLS resumption (Go) & \res{net_40_0_tls_hybrid_resumed_p50} / \res{net_40_0_tls_hybrid_resumed_p95} / \res{net_40_0_tls_hybrid_resumed_p99} & \res{net_40_1_tls_hybrid_resumed_p50} / \res{net_40_1_tls_hybrid_resumed_p95} / \res{net_40_1_tls_hybrid_resumed_p99} & \res{net_40_2_tls_hybrid_resumed_p50} / \res{net_40_2_tls_hybrid_resumed_p95} / \res{net_40_2_tls_hybrid_resumed_p99} & \res{net_40_5_tls_hybrid_resumed_p50} / \res{net_40_5_tls_hybrid_resumed_p95} / \res{net_40_5_tls_hybrid_resumed_p99} \\
+DIT resumption (Go) & \res{net_40_0_dit_od_resumed_p50} / \res{net_40_0_dit_od_resumed_p95} / \res{net_40_0_dit_od_resumed_p99} & \res{net_40_1_dit_od_resumed_p50} / \res{net_40_1_dit_od_resumed_p95} / \res{net_40_1_dit_od_resumed_p99} & \res{net_40_2_dit_od_resumed_p50} / \res{net_40_2_dit_od_resumed_p95} / \res{net_40_2_dit_od_resumed_p99} & \res{net_40_5_dit_od_resumed_p50} / \res{net_40_5_dit_od_resumed_p95} / \res{net_40_5_dit_od_resumed_p99} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{\textbf{Time to an authenticated connection at 150\,ms round-trip time.} Milliseconds from the client's first TCP segment until it has authenticated the server: median / 95th / 99th percentile over 200 connections, at 0, 1, 2 and 5\% loss per direction on the client's link. A connection that did not complete within 30\,s would count as 30\,s; \res{net_fail_total} of the \res{net_conns_total} connections of this experiment failed. Under loss the 95th and 99th percentiles are dominated by TCP retransmission timeouts (at least 200\,ms, and 1\,s for a lost SYN), which affect every configuration. All values measured.}
+\label{tab:net150}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}
+\toprule
+\textbf{Configuration} & \textbf{0\%} & \textbf{1\%} & \textbf{2\%} & \textbf{5\%} \\
+\midrule
+TLS, ECDSA chain (Go) & \res{net_150_0_tls_hybrid_full_p50} / \res{net_150_0_tls_hybrid_full_p95} / \res{net_150_0_tls_hybrid_full_p99} & \res{net_150_1_tls_hybrid_full_p50} / \res{net_150_1_tls_hybrid_full_p95} / \res{net_150_1_tls_hybrid_full_p99} & \res{net_150_2_tls_hybrid_full_p50} / \res{net_150_2_tls_hybrid_full_p95} / \res{net_150_2_tls_hybrid_full_p99} & \res{net_150_5_tls_hybrid_full_p50} / \res{net_150_5_tls_hybrid_full_p95} / \res{net_150_5_tls_hybrid_full_p99} \\
+TLS, ECDSA chain (OpenSSL) & \res{net_150_0_ossl_ecdsa_p50} / \res{net_150_0_ossl_ecdsa_p95} / \res{net_150_0_ossl_ecdsa_p99} & \res{net_150_1_ossl_ecdsa_p50} / \res{net_150_1_ossl_ecdsa_p95} / \res{net_150_1_ossl_ecdsa_p99} & \res{net_150_2_ossl_ecdsa_p50} / \res{net_150_2_ossl_ecdsa_p95} / \res{net_150_2_ossl_ecdsa_p99} & \res{net_150_5_ossl_ecdsa_p50} / \res{net_150_5_ossl_ecdsa_p95} / \res{net_150_5_ossl_ecdsa_p99} \\
+ML-DSA-44 chain (OpenSSL) & \res{net_150_0_ossl_mldsa44_p50} / \res{net_150_0_ossl_mldsa44_p95} / \res{net_150_0_ossl_mldsa44_p99} & \res{net_150_1_ossl_mldsa44_p50} / \res{net_150_1_ossl_mldsa44_p95} / \res{net_150_1_ossl_mldsa44_p99} & \res{net_150_2_ossl_mldsa44_p50} / \res{net_150_2_ossl_mldsa44_p95} / \res{net_150_2_ossl_mldsa44_p99} & \res{net_150_5_ossl_mldsa44_p50} / \res{net_150_5_ossl_mldsa44_p95} / \res{net_150_5_ossl_mldsa44_p99} \\
+ML-DSA-65 chain (OpenSSL) & \res{net_150_0_ossl_mldsa65_p50} / \res{net_150_0_ossl_mldsa65_p95} / \res{net_150_0_ossl_mldsa65_p99} & \res{net_150_1_ossl_mldsa65_p50} / \res{net_150_1_ossl_mldsa65_p95} / \res{net_150_1_ossl_mldsa65_p99} & \res{net_150_2_ossl_mldsa65_p50} / \res{net_150_2_ossl_mldsa65_p95} / \res{net_150_2_ossl_mldsa65_p99} & \res{net_150_5_ossl_mldsa65_p50} / \res{net_150_5_ossl_mldsa65_p95} / \res{net_150_5_ossl_mldsa65_p99} \\
+DIT certificate profile (OpenSSL) & \res{net_150_0_ossl_ditc_p50} / \res{net_150_0_ossl_ditc_p95} / \res{net_150_0_ossl_ditc_p99} & \res{net_150_1_ossl_ditc_p50} / \res{net_150_1_ossl_ditc_p95} / \res{net_150_1_ossl_ditc_p99} & \res{net_150_2_ossl_ditc_p50} / \res{net_150_2_ossl_ditc_p95} / \res{net_150_2_ossl_ditc_p99} & \res{net_150_5_ossl_ditc_p50} / \res{net_150_5_ossl_ditc_p95} / \res{net_150_5_ossl_ditc_p99} \\
+DIT exporter, new domain (Go) & \res{net_150_0_dit_od_newdomain_p50} / \res{net_150_0_dit_od_newdomain_p95} / \res{net_150_0_dit_od_newdomain_p99} & \res{net_150_1_dit_od_newdomain_p50} / \res{net_150_1_dit_od_newdomain_p95} / \res{net_150_1_dit_od_newdomain_p99} & \res{net_150_2_dit_od_newdomain_p50} / \res{net_150_2_dit_od_newdomain_p95} / \res{net_150_2_dit_od_newdomain_p99} & \res{net_150_5_dit_od_newdomain_p50} / \res{net_150_5_dit_od_newdomain_p95} / \res{net_150_5_dit_od_newdomain_p99} \\
+DIT exporter, known domain (Go) & \res{net_150_0_dit_od_repeat_p50} / \res{net_150_0_dit_od_repeat_p95} / \res{net_150_0_dit_od_repeat_p99} & \res{net_150_1_dit_od_repeat_p50} / \res{net_150_1_dit_od_repeat_p95} / \res{net_150_1_dit_od_repeat_p99} & \res{net_150_2_dit_od_repeat_p50} / \res{net_150_2_dit_od_repeat_p95} / \res{net_150_2_dit_od_repeat_p99} & \res{net_150_5_dit_od_repeat_p50} / \res{net_150_5_dit_od_repeat_p95} / \res{net_150_5_dit_od_repeat_p99} \\
+TLS resumption (Go) & \res{net_150_0_tls_hybrid_resumed_p50} / \res{net_150_0_tls_hybrid_resumed_p95} / \res{net_150_0_tls_hybrid_resumed_p99} & \res{net_150_1_tls_hybrid_resumed_p50} / \res{net_150_1_tls_hybrid_resumed_p95} / \res{net_150_1_tls_hybrid_resumed_p99} & \res{net_150_2_tls_hybrid_resumed_p50} / \res{net_150_2_tls_hybrid_resumed_p95} / \res{net_150_2_tls_hybrid_resumed_p99} & \res{net_150_5_tls_hybrid_resumed_p50} / \res{net_150_5_tls_hybrid_resumed_p95} / \res{net_150_5_tls_hybrid_resumed_p99} \\
+DIT resumption (Go) & \res{net_150_0_dit_od_resumed_p50} / \res{net_150_0_dit_od_resumed_p95} / \res{net_150_0_dit_od_resumed_p99} & \res{net_150_1_dit_od_resumed_p50} / \res{net_150_1_dit_od_resumed_p95} / \res{net_150_1_dit_od_resumed_p99} & \res{net_150_2_dit_od_resumed_p50} / \res{net_150_2_dit_od_resumed_p95} / \res{net_150_2_dit_od_resumed_p99} & \res{net_150_5_dit_od_resumed_p50} / \res{net_150_5_dit_od_resumed_p95} / \res{net_150_5_dit_od_resumed_p99} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Time to each witness's cosignature.} Median over 11 checkpoints of 100 operations without loss, from sending the bundle. Round-trip times to the log follow from the access-link delays (Methods). All values measured.}
+\label{tab:wnper}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Witness & w1 & w2 & w3 & w4 & w5 & w6 & w7 \\
+Round-trip time (ms) & 10 & 26 & 42 & 76 & 112 & 152 & 222 \\
+Cosignature (ms) & \res{wn_100_0_w1} & \res{wn_100_0_w2} & \res{wn_100_0_w3} & \res{wn_100_0_w4} & \res{wn_100_0_w5} & \res{wn_100_0_w6} & \res{wn_100_0_w7} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Witness network under faults.} 100 operations per checkpoint, no loss, quorum five of seven, separate processes on the emulated network of \cref{tab:wnper}. All values measured.}
+\label{tab:wnfaults}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Scenario} & \textbf{Observed} \\
+\midrule
+The two most distant witnesses stopped & \res{wf_down2_anchoredafter} of \res{wf_down2_after} checkpoints after the stop anchored; median time to quorum \res{wf_down2_quorump50before}\,ms before and \res{wf_down2_quorump50after}\,ms after \\
+Three witnesses stopped; one restarted from its saved state & \res{wf_down3_stalled} of the \res{wf_down3_mid} checkpoints sealed while it was away were not anchored; on return it re-executed \res{wf_down3_w5catchups} missed checkpoints without cosigning them, then cosigned the current one (\res{wf_down3_w5catchupms}\,ms for that round); \res{wf_down3_anchoredlate} of \res{wf_down3_late} later checkpoints anchored \\
+One witness killed without warning and restarted from its saved state & absent for \res{wf_crash_missing} checkpoints, then re-executed \res{wf_crash_w3catchups} missed checkpoints (\res{wf_crash_w3catchupms}\,ms); every checkpoint anchored (\res{wf_crash_anchored} of \res{wf_crash_rounds}) \\
+Log operator sends one successor checkpoint to three witnesses and a different one to four & \res{wf_fork_cosigsa} and \res{wf_fork_cosigsb} cosignatures; neither version anchored; the four witnesses holding the other version refused every later checkpoint and every catch-up, and \res{wf_fork_anchoredafterfork} of \res{wf_fork_afterfork} checkpoints from then on anchored \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Cost of each operation to the log and to a witness.} Cost of each operation to the log and to a witness, with $2^{20}$ identities in the map (measured, one core). The bundle is what the log operator sends a witness per operation.}
+\label{tab:ops-cost}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Operation} & \textbf{Log entry (B)} & \textbf{Bundle (B)} & \textbf{Witness (\textmu s)} & \textbf{Operations/s} \\
+\midrule
+\op{genesis} & \res{op_genesis_bytes} & \res{op_genesis_bundle} & \res{op_genesis_us} & \res{op_genesis_persec} \\
+\op{renew} & \res{op_renew_bytes} & \res{op_renew_bundle} & \res{op_renew_us} & \res{op_renew_persec} \\
+\op{rotate} & \res{op_rotate_bytes} & \res{op_rotate_bundle} & \res{op_rotate_us} & \res{op_rotate_persec} \\
+\op{delegate} & \res{op_delegate_bytes} & \res{op_delegate_bundle} & \res{op_delegate_us} & \res{op_delegate_persec} \\
+\op{recover} (3 of 5) & \res{op_recover_bytes} & \res{op_recover_bundle} & \res{op_recover_us} & \res{op_recover_persec} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Projected steady-state load of the log and the witnesses.} Projected steady-state load, derived from \stab{tab:ops-cost} for a stated mix: each identity renews every 60 days and rotates its identity key once a year; with logged delegation it also delegates once a week. These are projections from measured per-operation costs, and not measurements at these populations.}
+\label{tab:scale}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Delegation} & \textbf{Identities} & \textbf{Operations/s} & \textbf{Log growth} & \textbf{Witness bandwidth} & \textbf{Witness cores} \\
+\midrule
+Offline & $10^7$ & \res{load_od_1e7_ops} & \res{load_od_1e7_tb} TB/yr & \res{load_od_1e7_mbps} Mbit/s & \res{load_od_1e7_cores} \\
+Offline & $10^8$ & \res{load_od_1e8_ops} & \res{load_od_1e8_tb} TB/yr & \res{load_od_1e8_mbps} Mbit/s & \res{load_od_1e8_cores} \\
+Offline & $10^9$ & \res{load_od_1e9_ops} & \res{load_od_1e9_tb} TB/yr & \res{load_od_1e9_mbps} Mbit/s & \res{load_od_1e9_cores} \\
+Logged & $10^7$ & \res{load_ld_1e7_ops} & \res{load_ld_1e7_tb} TB/yr & \res{load_ld_1e7_mbps} Mbit/s & \res{load_ld_1e7_cores} \\
+Logged & $10^8$ & \res{load_ld_1e8_ops} & \res{load_ld_1e8_tb} TB/yr & \res{load_ld_1e8_mbps} Mbit/s & \res{load_ld_1e8_cores} \\
+Logged & $10^9$ & \res{load_ld_1e9_ops} & \res{load_ld_1e9_tb} TB/yr & \res{load_ld_1e9_mbps} Mbit/s & \res{load_ld_1e9_cores} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Supplementary Note 1: Deployment}\label{note:deployment}
+
+
+
+DIT cannot be deployed at once, and for a long period a client will meet servers with a CA certificate, a DIT identity, or both. This section sets out the client policies for that period, how conflicts are resolved, and what happens when parts of the system are unavailable.
+
+\paragraph{Client policies during coexistence.}
+We distinguish four policies, in order of increasing reliance on DIT (\stab{tab:policy}). A client may apply different policies to different domains.
+
+
+
+\sfig{fig:policy} gives the resulting decision procedure.
+
+
+\emph{Downgrade.} An attacker holding a mis-issued certificate will not offer DIT. A policy protects against this only if the client knows, without asking the server, that the domain is enrolled. Under \emph{Sticky} the client remembers it, in the manner of HTTP Strict Transport Security, with the lease end as the natural expiry; this protects returning clients. Under \emph{Dual} and \emph{DIT only} the client needs the set of enrolled domains, which a vendor can distribute alongside anchors as a compressed set, as is done for revocation\cite{crlite}; the map root authenticates it. We have not built this component.
+
+\emph{Conflict.} If a domain is known to be enrolled and DIT verification fails while the CA chain validates, the connection fails without a user override: the combination indicates either an attack or a misconfiguration that the operator must repair, and an override would restore exactly the attack the policy exists to stop. If DIT validates and the CA chain does not (for example an expired certificate), \emph{Dual} fails and \emph{DIT only} succeeds. An operator leaving DIT lets the lease lapse, after which clients revert to the CA chain; there is no faster exit, by design, since a faster one would be available to an attacker as well.
+
+\paragraph{Degradation.}
+\emph{Log or witness outage.} If no anchor is produced, servers keep stapling the last one and clients accept it until it is $\Df$ old; after that, verification fails closed. An outage longer than $\Df$ would make every DIT-only site unreachable, so a production deployment needs more than one independently operated log, with a domain enrolled in at least two and clients accepting a fresh state from any of them; the map and witness mechanisms are per log and unchanged. We specify and evaluate a single log. A larger $\Df$ trades revocation delay for outage tolerance, linearly.
+\emph{Server cannot reach the log.} The server's staple ages; clients that have seen newer anchors reject it after $\kappa$ intervals, others after $\Df$. Staple retrieval is the same operational task as certificate-status stapling.
+\emph{Client clock.} A client whose clock is wrong by more than $\varepsilon$ rejects fresh anchors, as it rejects valid certificates today.
+
+\paragraph{Migration of roots of trust.}
+A client vendor ships the log name, the witness keys and the quorum, as it ships CT log lists and root stores today, and updates them through the same channel. Adding a witness requires only that it start from a cosigned checkpoint. Removing one is a list update; clients must hold a set in which the quorum condition $2q-m>f$ still holds. During a change of witness set, anchors carry cosignatures from the union, so that clients on either list reach a quorum. A witness that signs two checkpoints with the same number has produced evidence anyone can verify, which gives vendors an objective removal criterion. The DNSSEC root key is the other trust anchor, used by witnesses and not by clients, and is rolled by the existing process.
+
+\paragraph{Server operators.}
+An operator needs a DNSSEC-signed zone, an identity key in a hardware module or offline, trustees, a daily job that creates an epoch key and has it certified, and an hourly job that fetches the staple. No interaction with a CA, and no domain-validation challenge, is involved. Lease renewal every 60 days is the only step that touches the DNS, and it reads the zone and does not change it.
+
+\paragraph{Path.}
+The exporter profile needs no change to TLS stacks and can be deployed as a library on servers and in a client or extension under the \emph{Observe} and \emph{Sticky} policies, at the cost of one round trip. The certificate profile becomes available as stacks implement the ML-DSA signature scheme. \emph{Dual} and \emph{DIT only} require the enrolled-set distribution and multiple logs described above, and vendor commitment to a witness programme; these are organisational prerequisites and we do not predict when they might be met.
+
+%% ===================================================================
+
+\begin{table}[!htbp]
+\centering\small
+\caption{\textbf{Client trust policies for the period in which CA certificates and DIT identities coexist.}}
+\label{tab:policy}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Policy} & \textbf{Accepts a connection when} & \textbf{Protects against} \\
+\midrule
+Observe & the CA chain validates; DIT is verified if offered and failures are reported, not enforced & nothing; yields compatibility data \\
+Sticky & the CA chain validates, and, for a domain that has previously authenticated with DIT, DIT also validates, until that identity's lease end & a mis-issued certificate, for returning clients \\
+Dual & both the CA chain and DIT validate, for every domain known to be enrolled & compromise of either system alone \\
+DIT only & DIT validates; no certificate is required & CA compromise entirely; needs knowledge of which domains are enrolled \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% Client decision procedure during coexistence.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=4pt]},
+  q/.style={draw, diamond, aspect=2.2, inner sep=0.5pt, align=center, fill=blue!5, text width=19mm},
+  s/.style={draw, rounded corners=2pt, align=center, minimum height=7mm, inner sep=3pt, fill=gray!6},
+  ok/.style={s, fill=green!12, draw=green!40!black},
+  no/.style={s, fill=red!10, draw=red!60!black},
+  lab/.style={font=\scriptsize, inner sep=1.5pt}]
+\node[s] (start) at (0,0) {connection to $d$};
+\node[q] (known) at (0,-1.55) {is $d$ known to be enrolled?};
+\node[q] (ca1) at (-4.3,-3.2) {CA chain valid?};
+\node[no] (rej1) at (-7.2,-3.2) {reject};
+\node[ok, text width=34mm] (acc1) at (-4.3,-5.0) {accept; if DIT was offered and valid, remember $d$ until its lease ends (Sticky)};
+\node[q] (dit) at (3.0,-3.2) {DIT valid?\\(Algorithm~\ref{M-alg:client})};
+\node[no, text width=22mm] (rej2) at (6.6,-3.2) {reject, without user override};
+\node[q] (pol) at (3.0,-5.0) {policy is Dual?};
+\node[ok] (acc2) at (7.0,-5.0) {accept};
+\node[q] (ca2) at (3.0,-6.8) {CA chain valid?};
+\node[ok] (acc3) at (6.6,-6.8) {accept};
+\node[no] (rej3) at (-0.3,-6.8) {reject};
+\draw[->] (start) -- (known);
+\draw[->] (known) -| node[lab, pos=0.2, above]{no} (ca1);
+\draw[->] (known) -| node[lab, pos=0.2, above]{yes} (dit);
+\draw[->] (ca1) -- node[lab, above]{no} (rej1);
+\draw[->] (ca1) -- node[lab, right]{yes} (acc1);
+\draw[->] (dit) -- node[lab, above]{no} (rej2);
+\draw[->] (dit) -- node[lab, right]{yes} (pol);
+\draw[->] (pol) -- node[lab, above, align=center]{no: Sticky\\or DIT only} (acc2);
+\draw[->] (pol) -- node[lab, right]{yes} (ca2);
+\draw[->] (ca2) -- node[lab, above]{yes} (acc3);
+\draw[->] (ca2) -- node[lab, above]{no} (rej3);
+\node[font=\scriptsize\itshape, align=left, text width=50mm, anchor=north west] at (-7.85,-6.0) {``Known to be enrolled'': remembered from an earlier DIT connection (Sticky), or listed in a vendor-distributed enrolled set authenticated by the map root (Dual, DIT only).};
+\end{tikzpicture}
+\caption{\textbf{Client decision procedure during coexistence.} Client decision procedure while CA certificates and DIT coexist (\cref{tab:policy}).. The left branch is today's behaviour. Once a domain is known to be enrolled, a failed DIT check is never overridden by a valid CA chain: that combination is exactly what an attacker holding a mis-issued certificate presents.}
+\label{fig:policy}
+\end{figure}

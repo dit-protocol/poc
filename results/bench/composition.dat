@@ -1,0 +1,6 @@
+label sig pk proof state other
+{Chain, ML-DSA-65*} 16.545 3.904 0.000 0.000 1.154
+{Chain, ML-DSA-44*} 12.100 2.624 0.000 0.000 1.154
+{DIT cert., offline*} 6.618 3.904 0.958 0.152 0.262
+{DIT cert., logged*} 3.309 1.952 0.958 0.280 0.063
+{DIT exporter, offline} 6.618 3.904 0.958 0.152 0.058

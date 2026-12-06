@@ -1,0 +1,12 @@
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.6\textwidth, height=4.6cm, xlabel={chain proof size (bytes)}, ylabel={fraction of domains}, xmode=log,
+  xmin=1500, xmax=20000, ymin=0, ymax=1, grid=major, grid style={gray!20}, tick label style={font=\scriptsize}, label style={font=\small}]
+\addplot[thick, blue!60!black, const plot] table[x=bytes, y=cdf]{generated/dnssec_cdf.dat};
+\IfFileExists{generated/dnssec_synth.dat}{\addplot[dashed, gray] table[x=bytes, y=cdf]{generated/dnssec_synth.dat};}{}
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{DNSSEC chain proofs of real domains.} Distribution of the size of the chain proof, from the root trust anchor to the apex record set, for the \res{dr_ok} domains of our sample with a validatable chain (collected \res{dr_date}); the dashed line is the synthetic hierarchy used in the other experiments. Median \res{dr_proofp50}, 90th percentile \res{dr_proofp90}, 99th percentile \res{dr_proofp99} bytes; verification median \res{dr_verifyp50}\,\textmu s, 99th percentile \res{dr_verifyp99}\,\textmu s. \res{dr_depththreepct}\% of chains have three zones; for \res{dr_ecdsapct}\% of domains the zone holding their records signs with ECDSA P-256 and for \res{dr_rsapct}\% with RSA; the chains span \res{dr_tlds} top-level domains. All values measured.}
+\label{fig:dnscdf}
+\end{figure}

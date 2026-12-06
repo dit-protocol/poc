@@ -1,0 +1,40 @@
+% Dependency structure of the security argument.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=3.5pt]},
+  as/.style={draw, rounded corners=1.5pt, fill=gray!8, align=center, text width=16mm, minimum height=9mm, inner sep=1.5pt},
+  le/.style={draw, rounded corners=1.5pt, fill=blue!6, align=center, text width=15mm, minimum height=8mm, inner sep=1.5pt},
+  th/.style={draw, rounded corners=1.5pt, fill=green!10, draw=green!40!black, align=center, text width=23mm, minimum height=9mm, inner sep=1.5pt},
+  e/.style={->, gray!60!black}]
+\node[draw, rounded corners=1.5pt, fill=gray!8, minimum width=148mm, minimum height=6.5mm] (base) at (6.8,0)
+  {Assumptions 1 and 2 (collision resistance of SHA-384; unforgeability of ML-DSA-65): used by every lemma and theorem};
+\node[as] (a6) at (-0.2,1.5) {Asm.~6\\witnesses, clocks};
+\node[as] (a3) at (6.2,1.5) {Asm.~3\\ML-KEM IND-CCA};
+\node[as] (a4) at (8.2,1.5) {Asm.~4\\HMAC PRF, dual-PRF};
+\node[as] (a8) at (10.2,1.5) {Asm.~8\\erasure};
+\node[as, fill=red!8] (a5) at (12.0,1.5) {Asm.~5\\DNSSEC (classical)};
+\node[as, text width=18mm] (a7) at (13.9,1.5) {Asm.~7\\trustee\\authorisation};
+\node[le] (l1) at (1.7,3.0) {Lemma 1\\log};
+\node[le] (l2) at (3.5,3.0) {Lemma 2\\map};
+\node[le] (l3) at (5.6,3.0) {Lemma 3\\exporter};
+\node[th] (t1) at (1.7,4.6) {Thm 1 (G1)\\ledger integrity};
+\node[th] (t3) at (5.6,4.6) {Thm 3 (G3)\\server\\authentication};
+\node[th] (t5) at (12.9,4.6) {Thm 5 (G5)\\identity continuity};
+\node[th] (t2) at (1.7,6.2) {Thm 2 (G2)\\bounded staleness};
+\node[th] (t4) at (8.2,6.2) {Thm 4 (G4)\\secrecy, forward secrecy};
+\node[th] (t6) at (12.9,6.2) {Thm 6 (G6)\\recoverability};
+\node[draw, rounded corners=1.5pt, fill=yellow!18, minimum width=148mm, minimum height=6.5mm] (c1) at (6.8,7.65)
+  {Corollary 1: post-quantum coverage of Theorems 1--6 (Theorem 5 only for identities that are already active)};
+\draw[e] (l1) -- (t1); \draw[e] (l2) -- (t1); \draw[e] (a6) -- (t1);
+\draw[e] (t1) -- (t2); \draw[e] (l2.north) to[out=90, in=-10] (t2.east);
+\draw[e] (l3) -- (t3);
+\draw[e] (t3) -- (t4); \draw[e] (a3) -- (t4); \draw[e] (a4) -- (t4); \draw[e] (a8) -- (t4);
+\draw[e] (2.6,4.13) -- (2.6,3.82) -- (11.9,3.82) -- (11.9,4.13);
+\draw[e] (a5) -- (t5); \draw[e] (a7) -- (t5);
+\draw[e] (t5) -- (t6); \draw[e] (t2.north east) to[out=12, in=168] (t6.north west);
+\foreach \t in {t2,t4,t6} { \draw[e, dashed] (\t.north) -- (c1.south -| \t.north); }
+\node[font=\scriptsize\itshape] at (4.3,2.25) {also checked in ProVerif};
+\end{tikzpicture}
+\caption{\textbf{Structure of the security argument.} Arrows point from what a result uses to the result.. Only Assumption~5 (DNSSEC, red) is classical. It enters only through \cref{thm:continuity}, which is why a quantum adversary affects new enrolments and not existing identities.}
+\label{fig:proofmap}
+\end{figure}

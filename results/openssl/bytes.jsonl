@@ -1,0 +1,4 @@
+{"config": "ossl_ecdsa", "c2s": 1579.0, "s2c": 3004.12}
+{"config": "ossl_mldsa44", "c2s": 1579.0, "s2c": 17245.0}
+{"config": "ossl_mldsa65", "c2s": 1579.0, "s2c": 22992.0}
+{"config": "ossl_ditc", "c2s": 1574.0, "s2c": 13287.0}

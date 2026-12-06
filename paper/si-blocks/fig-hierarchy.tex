@@ -1,0 +1,23 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small, >={Stealth[length=4pt]},
+  lvl/.style={draw, rounded corners=2pt, minimum width=44mm, minimum height=8mm, align=center, fill=#1},
+  note/.style={font=\scriptsize, align=left, text width=62mm}]
+  \node[lvl=gray!8]   (dns) at (0,0)    {DNS control of $d$};
+  \node[lvl=blue!7]   (ra)  at (0,-1.3) {Recovery authority $\RA$ ($t$-of-$n$)};
+  \node[lvl=blue!7]   (ik)  at (0,-2.6) {Identity key $\IK$};
+  \node[lvl=green!8]  (eak) at (0,-3.9) {Epoch key $\EAK$};
+  \draw[->] (dns) -- node[right, font=\scriptsize]{genesis, renew} (ra);
+  \draw[->] (ra) -- node[right, font=\scriptsize]{recover} (ik);
+  \draw[->] (ik) -- node[right, font=\scriptsize]{epoch credential / delegate} (eak);
+  \node[note, anchor=west] at (4.6,0)    {overrides everything below once the lease has lapsed: within $L$ (90 days)};
+  \node[note, anchor=west] at (4.6,-1.3) {replaces $\IK$ at the next checkpoint; binds all clients within $\Df$ (24 h)};
+  \node[note, anchor=west] at (4.6,-2.6) {rotates itself; cannot change $\RA$};
+  \node[note, anchor=west] at (4.6,-3.9) {valid for one epoch (credential lifetime at most 48 h)};
+  \node[font=\scriptsize\itshape, anchor=east] at (-3.2,-0.65) {slower,};
+  \node[font=\scriptsize\itshape, anchor=east] at (-3.2,-1.0) {stronger};
+  \draw[->, gray] (-3.0,-3.9) -- (-3.0,0);
+\end{tikzpicture}
+\caption{\textbf{The hierarchy of authorities for one domain.} Each level can replace the level below it; the time by which a replacement takes effect grows towards the top.}
+\label{fig:hierarchy}
+\end{figure}

@@ -1,0 +1,3 @@
+ditwitness: bootstrapped at checkpoint 1
+ditwitness: listening on 10.77.0.4:8080 (restored=false, last=1)
+ditwitness: listening on 10.77.0.4:8080 (restored=true, last=4)

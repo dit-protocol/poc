@@ -1,0 +1,11 @@
+Proverif 2.05. Cryptographic protocol verifier, by Bruno Blanchet, Vincent Cheval, and Marc Sylvestre
+== dit_exporter.pv
+Verification summary:
+Query not event(ClientAccept(dom[],t,k_2)) is false.
+Query inj-event(ClientAccept(dom[],t,k_2)) ==> inj-event(ServerAuth(dom[],t,k_2)) is true.
+Query not attacker_p1(request[]) is true.
+== dit_nobinding.pv
+Verification summary:
+Query not event(ClientAccept(dom[],t,k_2)) is false.
+Query inj-event(ClientAccept(dom[],t,k_2)) ==> inj-event(ServerAuth(dom[],t,k_2)) is false.
+Query not attacker_p1(request[]) is false.
